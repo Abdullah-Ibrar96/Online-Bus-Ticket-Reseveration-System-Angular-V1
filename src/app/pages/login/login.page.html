@@ -1,0 +1,115 @@
+<main class="login-page">
+  <section class="login-panel">
+    <div class="login-inner">
+      <app-brand-mark />
+      <div class="login-heading">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Sign in to your<br />travel workspace</h1>
+        <p>Manage journeys and bookings, all in one place.</p>
+      </div>
+
+      <form class="login-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (invalidCredentials()) {
+          <div class="alert alert-danger login-alert" role="alert">
+            <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+            The username or password you entered is incorrect.
+          </div>
+        }
+
+        <div class="form-field">
+          <label for="username" class="form-label">Username</label>
+          <div class="input-wrap">
+            <i class="bi bi-person" aria-hidden="true"></i>
+            <input
+              id="username"
+              type="text"
+              class="form-control"
+              formControlName="username"
+              autocomplete="username"
+              placeholder="Enter your username"
+              [attr.aria-invalid]="form.controls.username.invalid && form.controls.username.touched"
+              [attr.aria-describedby]="form.controls.username.invalid && form.controls.username.touched ? 'username-error' : null"
+            />
+          </div>
+          @if (form.controls.username.invalid && form.controls.username.touched) {
+            <span class="field-error" id="username-error">Username is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-wrap">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <input
+              id="password"
+              [type]="passwordVisible() ? 'text' : 'password'"
+              class="form-control password-input"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+              [attr.aria-describedby]="form.controls.password.invalid && form.controls.password.touched ? 'password-error' : null"
+            />
+            <button
+              class="password-toggle"
+              type="button"
+              [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+              (click)="passwordVisible.update((visible) => !visible)"
+            >
+              <i class="bi" [class]="passwordVisible() ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
+            </button>
+          </div>
+          @if (form.controls.password.invalid && form.controls.password.touched) {
+            <span class="field-error" id="password-error">Password is required.</span>
+          }
+        </div>
+
+        <button class="btn login-button w-100" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Signing in…</span>
+          } @else {
+            <span>Sign in</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          }
+        </button>
+        <p class="form-note"><i class="bi bi-shield-lock" aria-hidden="true"></i> Secure access for authorized staff</p>
+      </form>
+
+      <div class="demo-access">
+        <div class="demo-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Demo access</div>
+        <div class="demo-accounts">
+          @for (account of demoAccounts; track account.username) {
+            <div class="demo-account">
+              <span>{{ account.label }}</span>
+              <code>{{ account.username }} / {{ account.password }}</code>
+            </div>
+          }
+        </div>
+        <small>Frontend-only demonstration credentials</small>
+      </div>
+
+      <footer class="login-footer">© 2026 SRC Travel Agencies <span>·</span> Internal portal</footer>
+    </div>
+  </section>
+
+  <aside class="login-visual" aria-label="SRC Travel Agencies">
+    <div class="visual-pattern"></div>
+    <div class="visual-content">
+      <div class="visual-label"><span></span> TRAVEL OPERATIONS</div>
+      <h2>Every journey<br />starts with<br /><em>great service.</em></h2>
+      <p>A simpler way to keep your routes, team, and travel plans moving together.</p>
+      <div class="route-card">
+        <div class="route-topline"><span>POPULAR ROUTE</span><i class="bi bi-three-dots" aria-hidden="true"></i></div>
+        <div class="route-points">
+          <div class="route-point"><span class="route-marker origin"></span><span><small>FROM</small><strong>Colombo Fort</strong></span></div>
+          <div class="route-connector"></div>
+          <div class="route-point"><span class="route-marker destination"></span><span><small>TO</small><strong>Kandy Central</strong></span></div>
+          <i class="bi bi-bus-front route-bus" aria-hidden="true"></i>
+        </div>
+        <div class="route-footer"><span><i class="bi bi-clock" aria-hidden="true"></i> 3h 25m</span><span>Daily departures</span></div>
+      </div>
+    </div>
+    <div class="visual-footer"><span>Reliable journeys. Thoughtful service.</span><span>SRI LANKA</span></div>
+  </aside>
+</main>

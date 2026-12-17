@@ -1,0 +1,51 @@
+@if (booking; as ticket) {
+  <div class="print-actions">
+    <a class="secondary-btn" [routerLink]="['/employee/tickets', ticket.id]"><i class="bi bi-arrow-left"></i> Back</a>
+    <button class="primary-btn" type="button" (click)="printTicket()"><i class="bi bi-printer"></i> Print ticket</button>
+  </div>
+
+  <article class="bus-ticket" id="printable-ticket">
+    <header class="ticket-header">
+      <div class="brand"><span>SRC</span><div><strong>SRC Travel Agencies</strong><small>Bus Reservation Ticket</small></div></div>
+      <div class="ticket-reference"><small>Booking reference</small><strong>{{ ticket.bookingReference }}</strong><small>Ticket ID: {{ ticket.id }}</small></div>
+    </header>
+
+    <section class="journey">
+      <div><small>Bus</small><strong>{{ ticket.journey.busNumber }} · {{ ticket.journey.busType }}</strong></div>
+      <div><small>Identification code</small><strong>{{ identificationCode }}</strong></div>
+      <div><small>From</small><strong>{{ ticket.journey.startingLocation }}</strong></div>
+      <div><small>To</small><strong>{{ ticket.journey.destinationLocation }}</strong></div>
+      <div><small>Travel date</small><strong>{{ ticket.journey.travelDate }}</strong></div>
+      <div><small>Departure</small><strong>{{ ticket.journey.departureTime }}</strong></div>
+      <div><small>Arrival</small><strong>{{ ticket.journey.arrivalTime }}</strong></div>
+      <div><small>Status</small><strong>{{ ticket.status }}</strong></div>
+    </section>
+
+    <section>
+      <h2>Passenger details</h2>
+      <table>
+        <thead><tr><th>Passenger name</th><th>Age</th><th>Seat</th><th>Fare</th></tr></thead>
+        <tbody>
+          @for (passenger of ticket.passengers; track passenger.seatNumber) {
+            <tr><td>{{ passenger.name }}</td><td>{{ passenger.age }}</td><td>{{ passenger.seatNumber }}</td><td>Rs. {{ passenger.fare.finalFare | number:'1.2-2' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="payment">
+      <div><span>Base fare</span><strong>Rs. {{ ticket.fareBreakdown.totalBaseFare | number:'1.2-2' }}</strong></div>
+      <div><span>Age-based discount</span><strong>- Rs. {{ ticket.fareBreakdown.totalAgeDiscounts | number:'1.2-2' }}</strong></div>
+      <div><span>Tax</span><strong>Rs. {{ ticket.fareBreakdown.totalTaxes | number:'1.2-2' }}</strong></div>
+      <div><span>Additional charges</span><strong>Rs. {{ ticket.fareBreakdown.additionalCharges | number:'1.2-2' }}</strong></div>
+      <div class="total"><span>Total amount</span><strong>Rs. {{ ticket.totalAmount | number:'1.2-2' }}</strong></div>
+    </section>
+
+    <footer>
+      <span>Booking date: {{ ticket.createdDate | date:'medium' }}</span>
+      <p>Please arrive before departure. This ticket is for counter verification and travel planning.</p>
+    </footer>
+  </article>
+} @else {
+  <section class="not-found"><h2>Ticket not found</h2><a routerLink="/employee/search">Search records</a></section>
+}

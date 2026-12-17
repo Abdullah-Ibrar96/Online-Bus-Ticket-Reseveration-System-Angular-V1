@@ -1,0 +1,109 @@
+<app-page-header title="Ticket Cancellation" subtitle="Search a booking, review eligibility and calculate the mock refund" />
+
+@if (!cancellation()) {
+  <section class="content-card cancellation-search">
+    <form [formGroup]="form" (ngSubmit)="search()">
+      <div class="search-row">
+        <div class="field">
+          <label for="reference">Booking reference</label>
+          <input id="reference" type="text" formControlName="reference" placeholder="SRC-2026-..." />
+        </div>
+        <button class="primary-btn" type="submit"><i class="bi bi-search"></i> Search</button>
+        <button class="secondary-btn" type="button" (click)="reset()">Reset</button>
+      </div>
+    </form>
+  </section>
+
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+  @if (booking(); as found) {
+    <section class="cancellation-layout">
+      <article class="content-card booking-card">
+        <div class="booking-heading">
+          <div><small>Booking reference</small><h2>{{ found.bookingReference }}</h2></div>
+          <span class="status-badge" [class.cancelled]="found.status === 'Cancelled'">{{ found.status }}</span>
+        </div>
+        <div class="booking-grid">
+          <div><small>Customer</small><strong>{{ found.passengers[0]?.name || 'N/A' }}</strong></div>
+          <div><small>Bus</small><strong>{{ found.journey.busNumber }}</strong></div>
+          <div><small>Route</small><strong>{{ found.journey.startingLocation }} → {{ found.journey.destinationLocation }}</strong></div>
+          <div><small>Travel date</small><strong>{{ found.journey.travelDate }}</strong></div>
+          <div><small>Departure</small><strong>{{ found.journey.departureTime }}</strong></div>
+          <div><small>Seats</small><strong>{{ found.selectedSeats.join(', ') }}</strong></div>
+          <div><small>Total ticket amount</small><strong>Rs. {{ found.totalAmount | number:'1.2-2' }}</strong></div>
+        </div>
+        <h3>Passengers</h3>
+        <div class="passenger-list">
+          @for (passenger of found.passengers; track passenger.seatNumber) {
+            <div><strong>{{ passenger.name }}</strong><span>Seat {{ passenger.seatNumber }} · Age {{ passenger.age }}</span></div>
+          }
+        </div>
+      </article>
+
+      <aside class="content-card refund-card">
+        @if (found.status === 'Confirmed' && refund(); as summary) {
+          <h2>Refund summary</h2>
+          <dl>
+            <div><dt>Cancellation date</dt><dd>{{ summary.cancellationDate }}</dd></div>
+            <div><dt>Policy</dt><dd>{{ summary.policyLabel }}</dd></div>
+            <div><dt>Deduction</dt><dd>{{ summary.deductionPercentage }}%</dd></div>
+            <div><dt>Deduction amount</dt><dd>Rs. {{ summary.deductionAmount | number:'1.2-2' }}</dd></div>
+            <div class="refund-total"><dt>Estimated refund</dt><dd>Rs. {{ summary.refundAmount | number:'1.2-2' }}</dd></div>
+          </dl>
+          @if (summary.reason) { <p class="validation-message">{{ summary.reason }}</p> }
+          <button class="primary-btn" type="button" [disabled]="!summary.eligible" (click)="openConfirmation()">Cancel ticket</button>
+        } @else {
+          <h2>Already cancelled</h2>
+          @if (existingCancellation; as record) {
+            <p>Cancellation reference: <strong>{{ record.cancellationReference }}</strong></p>
+            <p>Refund: <strong>Rs. {{ record.refundAmount | number:'1.2-2' }}</strong></p>
+          }
+        }
+      </aside>
+    </section>
+  }
+} @else {
+  <section class="content-card confirmation-card">
+    <div class="success-mark"><i class="bi bi-check-lg"></i></div>
+    <span class="status-badge">Cancellation recorded</span>
+    <h2>{{ cancellation()!.cancellationReference }}</h2>
+    <div class="confirmation-grid">
+      <div><small>Booking reference</small><strong>{{ cancellation()!.bookingReference }}</strong></div>
+      <div><small>Customer</small><strong>{{ cancellation()!.customerName }}</strong></div>
+      <div><small>Cancellation date</small><strong>{{ cancellation()!.cancellationDate }}</strong></div>
+      <div><small>Original amount</small><strong>Rs. {{ cancellation()!.originalAmount | number:'1.2-2' }}</strong></div>
+      <div><small>Deduction</small><strong>Rs. {{ cancellation()!.deductionAmount | number:'1.2-2' }}</strong></div>
+      <div><small>Mock refund amount</small><strong>Rs. {{ cancellation()!.refundAmount | number:'1.2-2' }}</strong></div>
+    </div>
+    <p class="mock-note">This is a frontend mock cancellation record. No actual money was transferred.</p>
+    <div class="confirmation-actions">
+      @if (booking(); as found) { <a class="primary-btn" [routerLink]="['/employee/tickets', found.id]">View booking details</a> }
+      <button class="secondary-btn" type="button" (click)="reset()">Search another booking</button>
+      <a class="secondary-btn" routerLink="/employee/dashboard">Return to dashboard</a>
+    </div>
+  </section>
+}
+
+@if (modalOpen()) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header"><h2>Confirm cancellation</h2><button type="button" aria-label="Close" (click)="modalOpen.set(false)">×</button></div>
+      <div class="modal-body">
+        @if (booking(); as found) {
+          <p>Cancel <strong>{{ found.bookingReference }}</strong>?</p>
+          @if (refund(); as summary) {
+            <dl>
+              <div><dt>Total ticket amount</dt><dd>Rs. {{ found.totalAmount | number:'1.2-2' }}</dd></div>
+              <div><dt>Cancellation deduction</dt><dd>Rs. {{ summary.deductionAmount | number:'1.2-2' }}</dd></div>
+              <div><dt>Refund amount</dt><dd>Rs. {{ summary.refundAmount | number:'1.2-2' }}</dd></div>
+            </dl>
+          }
+        }
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" type="button" (click)="modalOpen.set(false)">Go back</button>
+        <button class="danger-btn" type="button" (click)="confirmCancellation()">Confirm cancellation</button>
+      </div>
+    </div>
+  </div>
+}

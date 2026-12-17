@@ -1,0 +1,152 @@
+<app-page-header title="Ticket Booking" subtitle="Select seats, add passengers and confirm the reservation" />
+
+@if (bus; as selected) {
+  <div class="booking-steps">
+    <span [class.active]="step() === 'seats'">1. Seats</span>
+    <span [class.active]="step() === 'passengers'">2. Passengers</span>
+    <span [class.active]="step() === 'review'">3. Review</span>
+  </div>
+
+  @if (step() === 'seats') {
+    <section class="booking-layout">
+      <article class="content-card seat-card">
+        <div class="seat-card-heading">
+          <div><small>Passenger count</small><strong>{{ passengerCount() }}</strong></div>
+          <label>
+            Passengers
+            <input type="number" min="1" [max]="availableSeats" [value]="passengerCount()" (change)="setPassengerCount(+$any($event.target).value)" />
+          </label>
+        </div>
+        <div class="bus-front"><i class="bi bi-person-badge"></i> Driver / Front entrance</div>
+        <div class="seat-grid">
+          @for (seat of layout(); track seat.seatNumber) {
+            <button
+              type="button"
+              class="seat"
+              [class.selected]="seat.status === 'Selected'"
+              [class.booked]="seat.status === 'Booked'"
+              [class.column-gap]="seat.column === 3"
+              [disabled]="seat.status === 'Booked' || seat.status === 'Unavailable'"
+              (click)="toggleSeat(seat.seatNumber)"
+            >{{ seat.seatNumber }}</button>
+          }
+        </div>
+        <div class="seat-legend">
+          <span><i class="available"></i>Available</span>
+          <span><i class="selected"></i>Selected</span>
+          <span><i class="booked"></i>Booked</span>
+        </div>
+      </article>
+
+      <aside class="content-card booking-summary">
+        <h2>{{ selected.busNumber }}</h2>
+        <p>{{ selected.name }} · {{ selected.busType }}</p>
+        <dl>
+          <div><dt>Route</dt><dd>{{ start }} → {{ destination }}</dd></div>
+          <div><dt>Travel date</dt><dd>{{ date }}</dd></div>
+          <div><dt>Time</dt><dd>{{ selected.departureTime }} – {{ selected.arrivalTime }}</dd></div>
+          <div><dt>Distance</dt><dd>{{ journeyDistance }} km</dd></div>
+          <div><dt>Selected seats</dt><dd>{{ selectedSeats().join(', ') || 'None' }}</dd></div>
+          <div><dt>Available seats</dt><dd>{{ availableSeats }}</dd></div>
+        </dl>
+        @if (selectedSeats().length !== passengerCount()) {
+          <p class="validation-message">Select exactly {{ passengerCount() }} seat(s).</p>
+        }
+        <div class="detail-actions">
+          <a class="secondary-btn" [routerLink]="['/employee/buses', selected.id]">Back</a>
+          <button class="primary-btn" type="button" [disabled]="selectedSeats().length !== passengerCount()" (click)="proceedToPassengers()">Passenger details</button>
+        </div>
+      </aside>
+    </section>
+  }
+
+  @if (step() === 'passengers') {
+    <section class="content-card passenger-card" [formGroup]="passengerForm">
+      <div class="passenger-heading">
+        <div>
+          <h2>Passenger information</h2>
+          <p>Seats: {{ selectedSeats().join(', ') }}</p>
+        </div>
+        <span>{{ passengerCount() }} passenger(s)</span>
+      </div>
+      <div formArrayName="passengers" class="passenger-list">
+        @for (passenger of passengers.controls; track $index) {
+          <fieldset [formGroupName]="$index">
+            <legend>Passenger {{ $index + 1 }}</legend>
+            <div class="passenger-grid">
+              <div class="field">
+                <label>Passenger name</label>
+                <input type="text" formControlName="name" placeholder="Full name" />
+              </div>
+              <div class="field">
+                <label>Age</label>
+                <input type="number" formControlName="age" min="1" max="120" />
+              </div>
+              <div class="field">
+                <label>Seat number</label>
+                <input type="text" formControlName="seatNumber" readonly />
+              </div>
+              <div class="field">
+                <label>Contact number{{ $index === 0 ? ' (primary)' : '' }}</label>
+                <input type="tel" formControlName="contactNumber" placeholder="07XXXXXXXX" />
+              </div>
+              <div class="field">
+                <label>Email (optional)</label>
+                <input type="email" formControlName="email" placeholder="name@example.com" />
+              </div>
+            </div>
+          </fieldset>
+        }
+      </div>
+      @if (fareBreakdown(); as breakdown) {
+        <div class="mini-fare">
+          <span>Estimated total</span>
+          <strong>Rs. {{ breakdown.grandTotal | number:'1.2-2' }}</strong>
+        </div>
+      }
+      <div class="detail-actions">
+        <button class="secondary-btn" type="button" (click)="changeSeats()">Change seats</button>
+        <button class="primary-btn" type="button" (click)="proceedToReview()">Review booking</button>
+      </div>
+    </section>
+  }
+
+  @if (step() === 'review' && fareBreakdown(); as breakdown) {
+    <section class="review-layout">
+      <article class="content-card review-card">
+        <h2>Journey</h2>
+        <div class="review-grid">
+          <div><small>Bus</small><strong>{{ selected.busNumber }} · {{ selected.busType }}</strong></div>
+          <div><small>Route</small><strong>{{ start }} → {{ destination }}</strong></div>
+          <div><small>Date / Time</small><strong>{{ date }} · {{ selected.departureTime }}</strong></div>
+          <div><small>Seats</small><strong>{{ selectedSeats().join(', ') }}</strong></div>
+        </div>
+        <h2>Passengers</h2>
+        <div class="review-passengers">
+          @for (passenger of breakdown.passengers; track passenger.seatNumber) {
+            <div><strong>{{ passenger.name }}</strong><span>Age {{ passenger.age }} · Seat {{ passenger.seatNumber }}</span><b>Rs. {{ passenger.fare.finalFare | number:'1.2-2' }}</b></div>
+          }
+        </div>
+      </article>
+      <aside class="content-card payment-card">
+        <h2>Fare summary</h2>
+        <dl>
+          <div><dt>Total base fare</dt><dd>Rs. {{ breakdown.totalBaseFare | number:'1.2-2' }}</dd></div>
+          <div><dt>Age discounts</dt><dd>- Rs. {{ breakdown.totalAgeDiscounts | number:'1.2-2' }}</dd></div>
+          <div><dt>Taxes</dt><dd>Rs. {{ breakdown.totalTaxes | number:'1.2-2' }}</dd></div>
+          <div><dt>Additional charges</dt><dd>Rs. {{ breakdown.additionalCharges | number:'1.2-2' }}</dd></div>
+          <div class="grand-total"><dt>Grand total</dt><dd>Rs. {{ breakdown.grandTotal | number:'1.2-2' }}</dd></div>
+        </dl>
+        <div class="detail-actions">
+          <button class="secondary-btn" type="button" (click)="step.set('passengers')">Edit passengers</button>
+          <button class="primary-btn" type="button" (click)="confirmBooking()">Confirm booking</button>
+        </div>
+      </aside>
+    </section>
+  }
+} @else {
+  <section class="content-card empty-state">
+    <h2>Select a valid bus to begin</h2>
+    <a class="primary-btn" routerLink="/employee/enquiry">Search buses</a>
+  </section>
+}

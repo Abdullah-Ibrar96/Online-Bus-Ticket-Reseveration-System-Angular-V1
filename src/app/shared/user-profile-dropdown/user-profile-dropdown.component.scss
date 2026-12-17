@@ -1,0 +1,103 @@
+:host {
+  position: relative;
+}
+
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #263a57;
+  text-align: left;
+}
+
+.profile-trigger:hover,
+.profile-trigger:focus-visible {
+  background: #f3f6f9;
+  outline: none;
+}
+
+.avatar {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #dcece9;
+  color: #176f6c;
+  font-size: 0.76rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px #e4e9ef;
+}
+
+.profile-copy {
+  line-height: 1.3;
+}
+
+.profile-copy strong {
+  font-size: 0.8rem;
+}
+
+.profile-copy small {
+  color: #8390a0;
+  font-size: 0.68rem;
+}
+
+.profile-chevron {
+  color: #8995a5;
+  font-size: 0.65rem;
+}
+
+.profile-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  width: 13.5rem;
+  padding: 0.5rem;
+  border: 1px solid #e7ebf0;
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 14px 35px rgb(23 42 70 / 12%);
+}
+
+.menu-user {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.7rem 0.75rem;
+}
+
+.menu-user strong {
+  color: #263a57;
+  font-size: 0.82rem;
+}
+
+.menu-user span {
+  color: #8794a5;
+  font-size: 0.72rem;
+}
+
+.logout-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.75rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: #b74747;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.logout-option:hover,
+.logout-option:focus-visible {
+  background: #fff2f1;
+  outline: none;
+}

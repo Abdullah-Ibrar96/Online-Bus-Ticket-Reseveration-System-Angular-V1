@@ -1,0 +1,32 @@
+.details-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem; }
+.content-card { border: 1px solid #edf0f3; border-radius: .85rem; background: #fff; box-shadow: 0 8px 24px rgb(31 54 76 / 4%); }
+.primary-details, .route-details { padding: 1.25rem; }
+.details-heading { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #edf0f3; padding-bottom: 1rem; }
+.details-heading h2 { margin: .15rem 0; color: #20334d; }
+.details-heading p { margin: 0; color: #64758a; }
+.bus-code { color: #8b99a9; font-size: .68rem; }
+.status-badge { padding: .35rem .55rem; border-radius: 999px; background: #eaf6f2; color: #147c78; font-size: .68rem; font-weight: 800; }
+.status-badge.inactive { background: #f9ecea; color: #b94f48; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-top: 1.25rem; }
+.detail-grid small, .fare-panel small { display: block; color: #929dac; font-size: .68rem; text-transform: uppercase; }
+.detail-grid strong { color: #20334d; }
+.route-details h2 { margin: 0 0 1rem; color: #20334d; font-size: 1rem; }
+.route-list { margin: 0; padding: 0; list-style: none; }
+.route-list li { display: grid; grid-template-columns: 1.25rem 1fr; align-items: start; min-height: 3.25rem; }
+.route-list li > span { position: relative; width: .7rem; height: .7rem; margin-top: .25rem; border: 2px solid #147c78; border-radius: 50%; background: #fff; }
+.route-list li:not(:last-child) > span::after { content: ''; position: absolute; top: .65rem; left: 50%; width: 1px; height: 2.5rem; background: #b9d8d4; }
+.route-list small { display: block; color: #929dac; }
+.route-list strong { color: #20334d; font-size: .78rem; }
+.fare-panel { margin-top: 1rem; padding: .9rem; border-radius: .55rem; background: #f7faf9; }
+.fare-panel strong { display: block; margin-top: .25rem; color: #20334d; font-size: 1.15rem; }
+.fare-panel p { margin: .35rem 0 0; color: #bd514b; font-size: .72rem; }
+.detail-actions { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1.25rem; }
+.primary-btn, .secondary-btn { min-height: 2.55rem; border-radius: .55rem; font-weight: 700; padding: .55rem .9rem; text-decoration: none; }
+.primary-btn { border: 1px solid #147c78; background: #147c78; color: #fff; }
+.secondary-btn { border: 1px solid #dde4ea; background: #fff; color: #53657a; }
+.empty-state { padding: 3rem; text-align: center; }
+
+@media (max-width: 767.98px) {
+  .details-layout { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}

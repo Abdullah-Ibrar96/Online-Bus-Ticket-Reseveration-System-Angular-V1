@@ -1,0 +1,32 @@
+.print-actions { display: flex; justify-content: flex-end; gap: .65rem; margin-bottom: 1rem; }
+.primary-btn, .secondary-btn { min-height: 2.55rem; border-radius: .55rem; padding: .55rem .9rem; font-weight: 700; text-decoration: none; }
+.primary-btn { border: 1px solid #147c78; background: #147c78; color: #fff; }
+.secondary-btn { border: 1px solid #dde4ea; background: #fff; color: #53657a; }
+.bus-ticket { max-width: 210mm; margin: auto; border: 1px solid #dfe5ea; border-radius: .75rem; background: #fff; padding: 18mm 16mm; color: #20334d; }
+.ticket-header { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 2px solid #20334d; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand > span { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 8px; background: #147c78; color: #fff; font-weight: 900; }
+.brand div { display: grid; }
+.brand small { color: #8290a1; }
+.ticket-reference { display: grid; text-align: right; }
+.ticket-reference strong { color: #147c78; }
+.journey { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+.journey div { display: grid; }
+.journey small { color: #929dac; text-transform: uppercase; }
+h2 { margin: 14px 0 8px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #e3e8ed; padding: 8px; font-size: 12px; text-align: left; }
+th { background: #f4f7f8; }
+.payment { width: 260px; margin: 16px 0 16px auto; }
+.payment div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #edf0f3; font-size: 12px; }
+.payment .total { border-top: 2px solid #20334d; border-bottom: 0; font-size: 14px; }
+footer { border-top: 1px solid #dfe5ea; padding-top: 10px; font-size: 11px; }
+footer p { color: #8290a1; }
+.not-found { padding: 3rem; text-align: center; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  :host { display: block; }
+  .print-actions { display: none !important; }
+  .bus-ticket { width: 190mm; max-width: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+  table { break-inside: avoid; }
+}

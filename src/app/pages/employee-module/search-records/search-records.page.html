@@ -1,0 +1,68 @@
+<app-page-header title="Search Records" subtitle="Find bookings and customer records across confirmed and cancelled tickets" />
+
+<section class="content-card search-card" [formGroup]="form">
+  <div class="filter-grid">
+    <div class="field"><label>Starting location</label><select formControlName="startingLocation"><option value="">All locations</option>@for (location of locations(); track location) { <option [value]="location">{{ location }}</option> }</select></div>
+    <div class="field"><label>Destination location</label><select formControlName="destinationLocation"><option value="">All locations</option>@for (location of locations(); track location) { <option [value]="location">{{ location }}</option> }</select></div>
+    <div class="field"><label>Customer name</label><input type="text" formControlName="customerName" placeholder="Passenger name" /></div>
+    <div class="field"><label>Customer age</label><input type="number" formControlName="customerAge" min="1" max="120" /></div>
+    <div class="field"><label>Travel date</label><input type="date" formControlName="travelDate" /></div>
+    <div class="field"><label>Departure time</label><input type="time" formControlName="departureTime" /></div>
+    <div class="field"><label>Bus number</label><input type="text" formControlName="busNumber" placeholder="SRT-101" /></div>
+    <div class="field"><label>Status</label><select formControlName="status"><option value="">All statuses</option><option value="Confirmed">Confirmed</option><option value="Cancelled">Cancelled</option></select></div>
+  </div>
+  <div class="filter-actions">
+    <button class="secondary-btn" type="button" (click)="clearFilters()">Clear filters</button>
+    <button class="secondary-btn" type="button" (click)="reset()">Reset</button>
+    <button class="primary-btn" type="button" (click)="search()"><i class="bi bi-search"></i> Search records</button>
+  </div>
+</section>
+
+@if (searched()) {
+  <section class="content-card results-card">
+    <div class="results-heading">
+      <div><h2>Search results</h2><p>{{ sortedResults().length }} record(s) found</p></div>
+      <select aria-label="Sort results" [value]="sortKey()" (change)="sortKey.set($any($event.target).value)">
+        <option value="date">Travel date</option>
+        <option value="reference">Booking reference</option>
+        <option value="customer">Customer name</option>
+        <option value="fare">Highest fare</option>
+      </select>
+    </div>
+    @if (pagedResults().length) {
+      <div class="table-responsive">
+        <table>
+          <thead><tr><th>Reference</th><th>Customer</th><th>Bus</th><th>Route</th><th>Travel</th><th>Seat</th><th>Fare</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            @for (result of pagedResults(); track result.booking.id + result.seatNumber) {
+              <tr>
+                <td class="primary-cell">{{ result.booking.bookingReference }}</td>
+                <td>{{ result.customerName }}<small>{{ result.customerAge }} years</small></td>
+                <td>{{ result.booking.journey.busNumber }}<small>{{ result.booking.journey.busType }}</small></td>
+                <td>{{ result.booking.journey.startingLocation }} → {{ result.booking.journey.destinationLocation }}</td>
+                <td>{{ result.booking.journey.travelDate }}<small>{{ result.booking.journey.departureTime }}</small></td>
+                <td>{{ result.seatNumber }}</td>
+                <td>Rs. {{ result.booking.totalAmount | number:'1.2-2' }}</td>
+                <td><span class="status-badge" [class.cancelled]="result.booking.status === 'Cancelled'">{{ result.booking.status }}</span></td>
+                <td class="action-links">
+                  <a [routerLink]="['/employee/tickets', result.booking.id]">View</a>
+                  <a [routerLink]="['/employee/tickets', result.booking.id, 'print']">Print</a>
+                  @if (result.booking.status === 'Cancelled') { <a [routerLink]="['/employee/cancellation']" [queryParams]="{reference: result.booking.bookingReference}">Cancellation</a> }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span>Page {{ page() }} of {{ pageCount() }}</span>
+        <div>
+          <button type="button" [disabled]="page() === 1" (click)="changePage(page() - 1)">‹</button>
+          <button type="button" [disabled]="page() === pageCount()" (click)="changePage(page() + 1)">›</button>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state"><i class="bi bi-folder2-open"></i><h2>No records found</h2><p>Change or clear the search filters.</p></div>
+    }
+  </section>
+}

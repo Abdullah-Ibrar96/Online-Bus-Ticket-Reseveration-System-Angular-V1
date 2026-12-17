@@ -1,0 +1,104 @@
+<app-page-header title="Bus Enquiry" subtitle="Search routes and available seats for counter bookings" />
+
+<section class="content-card enquiry-card">
+  <form [formGroup]="form" (ngSubmit)="search()">
+    <div class="form-grid">
+      <div class="field">
+        <label for="start">Starting location</label>
+        <select id="start" formControlName="startingLocation">
+          <option value="">Select location</option>
+          @for (location of locations(); track location) { <option [value]="location">{{ location }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label for="destination">Destination location</label>
+        <select id="destination" formControlName="destinationLocation">
+          <option value="">Select location</option>
+          @for (location of locations(); track location) { <option [value]="location">{{ location }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label for="date">Travel date</label>
+        <input id="date" type="date" formControlName="travelDate" />
+      </div>
+      <div class="field">
+        <label for="time">Departure time</label>
+        <input id="time" type="time" formControlName="departureTime" />
+      </div>
+    </div>
+    @if (form.controls.startingLocation.value && form.controls.destinationLocation.value &&
+      form.controls.startingLocation.value.toLowerCase() === form.controls.destinationLocation.value.toLowerCase()) {
+      <span class="field-error">Starting and destination locations must be different.</span>
+    }
+    <div class="form-actions">
+      <button class="secondary-btn" type="button" (click)="reset()">Reset</button>
+      <button class="primary-btn" type="submit"><i class="bi bi-search"></i> Search buses</button>
+    </div>
+  </form>
+</section>
+
+@if (searched()) {
+  <section class="content-card results-card">
+    <div class="management-toolbar">
+      <select aria-label="Bus type" [value]="typeFilter()" (change)="typeFilter.set($any($event.target).value)">
+        <option value="">All bus types</option>
+        @for (type of busTypes; track type) { <option [value]="type">{{ type }}</option> }
+      </select>
+      <input aria-label="Departure time filter" type="time" [value]="departureFilter()" (input)="departureFilter.set($any($event.target).value)" />
+      <input aria-label="Maximum fare" type="number" placeholder="Max fare" [value]="maxPrice() ?? ''" (input)="maxPrice.set($any($event.target).value ? +$any($event.target).value : null)" />
+      <select aria-label="Available seats" [value]="availableOnly() ? 'available' : ''" (change)="availableOnly.set($any($event.target).value === 'available')">
+        <option value="">All seats</option>
+        <option value="available">Available only</option>
+      </select>
+      <select aria-label="Sort" [value]="sortKey()" (change)="sortKey.set($any($event.target).value)">
+        <option value="fare">Lowest fare</option>
+        <option value="earliest">Earliest departure</option>
+        <option value="latest">Latest departure</option>
+        <option value="seats">Available seats</option>
+      </select>
+      <button class="secondary-btn" type="button" (click)="resetFilters()">Clear filters</button>
+    </div>
+
+    @if (filteredResults().length) {
+      <div class="result-grid">
+        @for (result of filteredResults(); track result.bus.id) {
+          <article class="bus-card">
+            <div class="bus-card-header">
+              <div>
+                <span class="bus-code">{{ result.bus.identificationCode }}</span>
+                <h2>{{ result.bus.busNumber }}</h2>
+              </div>
+              <span class="status-badge" [class.inactive]="result.bus.status === 'Inactive'">{{ result.bus.status }}</span>
+            </div>
+            <p class="bus-name">{{ result.bus.name }} · {{ result.bus.busType }}</p>
+            <div class="route-line">
+              <div><small>FROM</small><strong>{{ result.bus.startingLocation }}</strong></div>
+              <i class="bi bi-arrow-right"></i>
+              <div><small>TO</small><strong>{{ result.bus.destinationLocation }}</strong></div>
+            </div>
+            <div class="bus-meta">
+              <span><i class="bi bi-clock"></i>{{ result.bus.departureTime }} – {{ result.bus.arrivalTime }}</span>
+              <span><i class="bi bi-signpost-2"></i>{{ result.journeyDistance }} km</span>
+              <span><i class="bi bi-grid-3x3-gap"></i>{{ result.availableSeats }} / {{ result.bus.totalSeats }} seats</span>
+            </div>
+            <div class="fare-row">
+              <span>Segment base fare</span>
+              <strong>{{ result.baseFare === null ? 'Not configured' : ('Rs. ' + (result.baseFare | number:'1.0-2')) }}</strong>
+            </div>
+            <div class="card-actions">
+              <button class="secondary-btn" type="button" (click)="viewDetails(result)">View details</button>
+              <button class="primary-btn" type="button" [disabled]="result.bus.status !== 'Active' || result.availableSeats === 0" (click)="startBooking(result)">Proceed to booking</button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <i class="bi bi-search"></i>
+        <h2>No buses found</h2>
+        <p>Modify the route or reset the search criteria.</p>
+        <button class="secondary-btn" type="button" (click)="reset()">Reset search</button>
+      </div>
+    }
+  </section>
+}

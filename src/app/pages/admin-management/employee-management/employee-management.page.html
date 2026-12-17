@@ -1,0 +1,145 @@
+<app-page-header [title]="mode === 'list' ? 'Employee Management' : (mode === 'create' ? 'Add New Employee' : 'Edit Employee')"
+  [subtitle]="mode === 'list' ? 'Manage employee accounts and status.' : 'Create or update employee records.'">
+  @if (mode === 'list') {
+    <a class="primary-btn" routerLink="/admin/employees/create"><i class="bi bi-plus-lg"></i> Add New Employee</a>
+  }
+</app-page-header>
+
+@if (notifications.toast(); as toast) {
+  <div class="toast" [class.success]="toast.tone === 'success'" [class.danger]="toast.tone === 'danger'">{{ toast.text }}</div>
+}
+
+@if (mode === 'list') {
+  <section class="management-card">
+    <div class="management-toolbar">
+      <div class="search-box"><i class="bi bi-search"></i>
+        <input class="form-control" [value]="search()" (input)="search.set($any($event.target).value); page.set(1)" placeholder="Search name, username or code">
+      </div>
+      <input class="form-control" [value]="locationFilter()" (input)="locationFilter.set($any($event.target).value); page.set(1)" placeholder="Filter location">
+      <select class="form-select" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value); page.set(1)">
+        <option value="">All statuses</option><option value="Active">Active</option><option value="Inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="table-responsive">
+      <table class="table management-table align-middle mb-0">
+        <thead><tr>
+          <th (click)="sort('identificationCode')">Code</th>
+          <th (click)="sort('name')">Employee</th>
+          <th (click)="sort('username')">Username</th>
+          <th>Contact</th><th>Age</th><th (click)="sort('location')">Location</th>
+          <th>Qualification</th><th>Status</th><th>Created</th><th class="text-end">Actions</th>
+        </tr></thead>
+        <tbody>
+          @for (employee of pagedEmployees(); track employee.employeeId) {
+            <tr>
+              <td class="primary-cell">{{ employee.identificationCode }}</td>
+              <td class="primary-cell">{{ employee.name }}</td>
+              <td>{{ employee.username }}</td>
+              <td>{{ employee.contactNumber }}</td>
+              <td>{{ employee.age }}</td>
+              <td>{{ employee.location }}</td>
+              <td>{{ employee.qualification }}</td>
+              <td><app-status-badge [status]="employee.status" /></td>
+              <td>{{ employee.createdDate }}</td>
+              <td><div class="action-group">
+                <button class="icon-btn" title="View details" (click)="selectedEmployee.set(employee)"><i class="bi bi-eye"></i></button>
+                <a class="icon-btn" title="Edit" [routerLink]="['/admin/employees/edit', employee.employeeId]"><i class="bi bi-pencil"></i></a>
+                <button class="icon-btn danger" title="Change status" (click)="pendingStatus.set(employee)"><i class="bi bi-person-x"></i></button>
+              </div></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="10"><div class="empty-state"><i class="bi bi-people fs-3 d-block mb-2"></i>No employees match the current filters.</div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-row">
+      <span>{{ filteredEmployees().length }} employee records</span>
+      <nav>
+        <button [disabled]="page() === 1" (click)="changePage(page() - 1)"><i class="bi bi-chevron-left"></i></button>
+        @for (item of pages(); track item) {
+          <button [class.active]="page() === item" (click)="changePage(item)">{{ item }}</button>
+        }
+      </nav>
+    </div>
+  </section>
+}
+
+@if (mode !== 'list') {
+  <form class="management-card form-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="form-section">
+      <h2>Personal Information</h2>
+      <div class="form-grid">
+        <div class="field"><label>Employee Name *</label><input class="form-control" formControlName="name">
+          @if (form.controls.name.touched && form.controls.name.invalid) { <span class="field-error">Employee name is required.</span> }</div>
+        <div class="field"><label>Age *</label><input class="form-control" type="number" min="18" max="100" formControlName="age">
+          @if (form.controls.age.touched && form.controls.age.invalid) { <span class="field-error">Enter a valid age.</span> }</div>
+        <div class="field"><label>Gender</label><select class="form-select" formControlName="gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="field"><label>Qualification *</label><input class="form-control" formControlName="qualification"></div>
+        <div class="field"><label>Location *</label><input class="form-control" formControlName="location"></div>
+      </div>
+    </section>
+    <section class="form-section">
+      <h2>Contact Information</h2>
+      <div class="form-grid">
+        <div class="field"><label>Contact Number *</label><input class="form-control" formControlName="contactNumber">
+          @if (form.controls.contactNumber.touched && form.controls.contactNumber.invalid) { <span class="field-error">Enter a valid contact number.</span> }</div>
+        <div class="field"><label>Email Address *</label><input class="form-control" type="email" formControlName="email">
+          @if (form.controls.email.touched && form.controls.email.invalid) { <span class="field-error">Enter a valid email address.</span> }</div>
+        <div class="field"><label>Residential Address</label><textarea class="form-control" formControlName="residentialAddress"></textarea></div>
+      </div>
+    </section>
+    <section class="form-section">
+      <h2>Account Information</h2>
+      <div class="form-grid">
+        <div class="field"><label>Six-digit Employee Code *</label><input class="form-control readonly-field" formControlName="identificationCode"></div>
+        <div class="field"><label>Username *</label><input class="form-control" formControlName="username">
+          @if (form.controls.username.touched && form.controls.username.invalid) { <span class="field-error">Username must be at least 4 characters.</span> }</div>
+        @if (mode === 'create') {
+          <div class="field"><label>Password *</label><input class="form-control" type="password" formControlName="password">
+            @if (form.controls.password.touched && form.controls.password.invalid) { <span class="field-error">Use 8+ characters with a letter and number.</span> }</div>
+          <div class="field"><label>Confirm Password *</label><input class="form-control" type="password" formControlName="confirmPassword">
+            @if (form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) { <span class="field-error">Confirm the password.</span> }</div>
+        }
+        <div class="field"><label>Account Status *</label><select class="form-select" formControlName="status"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+      </div>
+    </section>
+    <div class="form-actions">
+      <button type="button" class="secondary-btn" (click)="resetForm()">Reset Form</button>
+      <a class="secondary-btn" routerLink="/admin/employees">Cancel</a>
+      <button type="submit" class="primary-btn">{{ mode === 'edit' ? 'Save Changes' : 'Save Employee' }}</button>
+    </div>
+  </form>
+}
+
+@if (selectedEmployee(); as employee) {
+  <div class="modal-backdrop" (click)="selectedEmployee.set(null)">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header"><h2>Employee Details — {{ employee.name }}</h2><button class="icon-btn" (click)="selectedEmployee.set(null)"><i class="bi bi-x-lg"></i></button></div>
+      <div class="modal-body detail-grid">
+        <div class="detail-item"><label>Employee Code</label><strong>{{ employee.identificationCode }}</strong></div>
+        <div class="detail-item"><label>Username</label><strong>{{ employee.username }}</strong></div>
+        <div class="detail-item"><label>Name</label><strong>{{ employee.name }}</strong></div>
+        <div class="detail-item"><label>Age / Gender</label><strong>{{ employee.age }} / {{ employee.gender }}</strong></div>
+        <div class="detail-item"><label>Contact</label><strong>{{ employee.contactNumber }}</strong></div>
+        <div class="detail-item"><label>Email</label><strong>{{ employee.email }}</strong></div>
+        <div class="detail-item"><label>Qualification</label><strong>{{ employee.qualification }}</strong></div>
+        <div class="detail-item"><label>Location</label><strong>{{ employee.location }}</strong></div>
+        <div class="detail-item"><label>Account Status</label><strong>{{ employee.status }}</strong></div>
+        <div class="detail-item"><label>Created Date</label><strong>{{ employee.createdDate }}</strong></div>
+        <div class="detail-item"><label>Residential Address</label><strong>{{ employee.residentialAddress || '—' }}</strong></div>
+      </div>
+      <div class="modal-footer"><button class="secondary-btn" (click)="selectedEmployee.set(null)">Close</button></div>
+    </div>
+  </div>
+}
+
+@if (pendingStatus(); as employee) {
+  <div class="modal-backdrop" (click)="pendingStatus.set(null)">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header"><h2>Confirm Account Status</h2><button class="icon-btn" (click)="pendingStatus.set(null)"><i class="bi bi-x-lg"></i></button></div>
+      <div class="modal-body"><p>{{ employee.status === 'Active' ? 'Deactivate' : 'Activate' }} <strong>{{ employee.name }}</strong> ({{ employee.identificationCode }})?</p></div>
+      <div class="modal-footer"><button class="secondary-btn" (click)="pendingStatus.set(null)">Cancel</button><button class="primary-btn" (click)="confirmStatusChange()">Confirm</button></div>
+    </div>
+  </div>
+}

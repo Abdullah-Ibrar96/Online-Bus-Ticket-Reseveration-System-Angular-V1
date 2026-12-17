@@ -1,0 +1,45 @@
+<app-page-header
+  title="Welcome back, Jamie"
+  subtitle="Here’s what’s happening with your bookings today."
+>
+  <span class="date-chip"><i class="bi bi-calendar3" aria-hidden="true"></i>{{ today }}</span>
+</app-page-header>
+
+<section class="row g-3 stat-grid" aria-label="Employee booking summary">
+  @for (stat of statistics; track stat.label) {
+    <div class="col-12 col-sm-6 col-xl-3"><app-stat-card [stat]="stat" /></div>
+  }
+</section>
+
+<section class="content-card bookings-card">
+  <div class="card-heading">
+    <div>
+      <h2>Recent bookings</h2>
+      <p>Your latest booking activity</p>
+    </div>
+    <span class="record-count">{{ bookings.length }} recent</span>
+  </div>
+  <app-booking-table [bookings]="bookings" />
+</section>
+
+<section class="content-card quick-actions">
+  <div class="card-heading">
+    <div>
+      <h2>Ready for your next task?</h2>
+      <p>Quick access to the tools you use most</p>
+    </div>
+  </div>
+  <div class="action-grid">
+    <a routerLink="/employee/booking" class="action-card booking-action">
+      <span class="action-icon"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span>
+      <span class="action-copy"><strong>Start a booking</strong><small>Create a passenger ticket</small></span>
+      <i class="bi bi-arrow-right action-arrow" aria-hidden="true"></i>
+    </a>
+    <a routerLink="/employee/enquiry" class="action-card enquiry-action">
+      <span class="action-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <span class="action-copy"><strong>Check bus availability</strong><small>Find a route or departure</small></span>
+      <i class="bi bi-arrow-right action-arrow" aria-hidden="true"></i>
+    </a>
+  </div>
+  <p class="module-note"><i class="bi bi-info-circle" aria-hidden="true"></i> Employee booking and enquiry tools are available.</p>
+</section>

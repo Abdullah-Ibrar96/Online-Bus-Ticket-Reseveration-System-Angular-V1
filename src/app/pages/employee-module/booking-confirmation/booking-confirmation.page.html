@@ -1,0 +1,45 @@
+<app-page-header title="Booking Confirmation" subtitle="The mock reservation was confirmed successfully" />
+
+@if (booking; as confirmed) {
+  <section class="confirmation-layout">
+    <article class="content-card confirmation-card">
+      <div class="success-mark"><i class="bi bi-check-lg"></i></div>
+      <span class="confirmation-status">{{ confirmed.status }}</span>
+      <h2>Booking {{ confirmed.bookingReference }}</h2>
+      <p>Seats {{ confirmed.selectedSeats.join(', ') }} are now recorded as unavailable in this session.</p>
+
+      <div class="confirmation-grid">
+        <div><small>Bus number</small><strong>{{ confirmed.journey.busNumber }}</strong></div>
+        <div><small>Bus type</small><strong>{{ confirmed.journey.busType }}</strong></div>
+        <div><small>Route</small><strong>{{ confirmed.journey.startingLocation }} → {{ confirmed.journey.destinationLocation }}</strong></div>
+        <div><small>Travel date</small><strong>{{ confirmed.journey.travelDate }}</strong></div>
+        <div><small>Departure</small><strong>{{ confirmed.journey.departureTime }}</strong></div>
+        <div><small>Booking date</small><strong>{{ confirmed.createdDate | date:'medium' }}</strong></div>
+      </div>
+
+      <h3>Passengers</h3>
+      <div class="passenger-confirmation">
+        @for (passenger of confirmed.passengers; track passenger.seatNumber) {
+          <div><strong>{{ passenger.name }}</strong><span>Age {{ passenger.age }} · Seat {{ passenger.seatNumber }}</span></div>
+        }
+      </div>
+
+      <div class="confirmation-total">
+        <span>Total fare</span>
+        <strong>Rs. {{ confirmed.totalAmount | number:'1.2-2' }}</strong>
+      </div>
+    </article>
+
+    <aside class="content-card confirmation-actions">
+      <h2>Next action</h2>
+      <a class="action-link" routerLink="/employee/enquiry"><i class="bi bi-search"></i><span><strong>New booking</strong><small>Search another bus</small></span></a>
+      <a class="action-link" routerLink="/employee/dashboard"><i class="bi bi-grid-1x2-fill"></i><span><strong>Return to dashboard</strong><small>View employee workspace</small></span></a>
+      <button class="secondary-btn" type="button" [routerLink]="['/employee/booking/confirmation', confirmed.id]"><i class="bi bi-card-text"></i> View booking summary</button>
+    </aside>
+  </section>
+} @else {
+  <section class="content-card empty-state">
+    <h2>Booking not found</h2>
+    <a class="primary-btn" routerLink="/employee/enquiry">Return to enquiry</a>
+  </section>
+}

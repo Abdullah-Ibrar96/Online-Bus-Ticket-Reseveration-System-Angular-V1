@@ -1,0 +1,69 @@
+<app-page-header title="Ticket Details" subtitle="View complete booking, passenger and fare information" />
+
+@if (booking; as ticket) {
+  <section class="ticket-layout">
+    <article class="content-card ticket-card">
+      <div class="ticket-heading">
+        <div>
+          <span class="reference">{{ ticket.bookingReference }}</span>
+          <h2>Booking #{{ ticket.id }}</h2>
+        </div>
+        <span class="status-badge" [class.cancelled]="ticket.status === 'Cancelled'">{{ ticket.status }}</span>
+      </div>
+
+      <div class="detail-section">
+        <h3>Journey information</h3>
+        <div class="detail-grid">
+          <div><small>Bus number</small><strong>{{ ticket.journey.busNumber }}</strong></div>
+          <div><small>Identification code</small><strong>{{ identificationCode }}</strong></div>
+          <div><small>Bus type</small><strong>{{ ticket.journey.busType }}</strong></div>
+          <div><small>Route</small><strong>{{ ticket.journey.startingLocation }} → {{ ticket.journey.destinationLocation }}</strong></div>
+          <div><small>Travel date</small><strong>{{ ticket.journey.travelDate }}</strong></div>
+          <div><small>Departure / Arrival</small><strong>{{ ticket.journey.departureTime }} – {{ ticket.journey.arrivalTime }}</strong></div>
+          <div><small>Journey distance</small><strong>{{ ticket.journey.journeyDistance }} km</strong></div>
+          <div><small>Booking date</small><strong>{{ ticket.createdDate | date:'medium' }}</strong></div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Passengers</h3>
+        <div class="passenger-table">
+          <div class="passenger-row heading"><span>Name</span><span>Age</span><span>Seat</span><span>Fare</span></div>
+          @for (passenger of ticket.passengers; track passenger.seatNumber) {
+            <div class="passenger-row">
+              <strong>{{ passenger.name }}</strong>
+              <span>{{ passenger.age }}</span>
+              <span>{{ passenger.seatNumber }}</span>
+              <strong>Rs. {{ passenger.fare.finalFare | number:'1.2-2' }}</strong>
+            </div>
+          }
+        </div>
+      </div>
+    </article>
+
+    <aside class="content-card fare-card">
+      <h3>Fare summary</h3>
+      <dl>
+        <div><dt>Total base fare</dt><dd>Rs. {{ ticket.fareBreakdown.totalBaseFare | number:'1.2-2' }}</dd></div>
+        <div><dt>Age discounts</dt><dd>- Rs. {{ ticket.fareBreakdown.totalAgeDiscounts | number:'1.2-2' }}</dd></div>
+        <div><dt>Taxes</dt><dd>Rs. {{ ticket.fareBreakdown.totalTaxes | number:'1.2-2' }}</dd></div>
+        <div><dt>Additional charges</dt><dd>Rs. {{ ticket.fareBreakdown.additionalCharges | number:'1.2-2' }}</dd></div>
+        <div class="grand-total"><dt>Total amount</dt><dd>Rs. {{ ticket.totalAmount | number:'1.2-2' }}</dd></div>
+      </dl>
+      <div class="ticket-actions">
+        <a class="primary-btn" [routerLink]="['/employee/tickets', ticket.id, 'print']"><i class="bi bi-printer"></i> Print ticket</a>
+        @if (ticket.status === 'Confirmed') {
+          <a class="secondary-btn" [routerLink]="['/employee/cancellation']" [queryParams]="{reference: ticket.bookingReference}">Cancel ticket</a>
+        } @else {
+          <a class="secondary-btn" [routerLink]="['/employee/cancellation']" [queryParams]="{reference: ticket.bookingReference}">View cancellation</a>
+        }
+        <a class="secondary-btn" routerLink="/employee/search">Back to search</a>
+      </div>
+    </aside>
+  </section>
+} @else {
+  <section class="content-card empty-state">
+    <h2>Ticket not found</h2>
+    <a class="primary-btn" routerLink="/employee/search">Search booking records</a>
+  </section>
+}

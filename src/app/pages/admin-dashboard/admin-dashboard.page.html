@@ -1,0 +1,92 @@
+<app-page-header
+  title="Good morning, Alex"
+  subtitle="Here’s an overview of your transport operations."
+>
+  <span class="date-chip"><i class="bi bi-calendar3" aria-hidden="true"></i>{{ today }}</span>
+</app-page-header>
+
+<section class="row g-3 stat-grid" aria-label="Administration summary">
+  @for (stat of statistics; track stat.label) {
+    <div class="col-12 col-sm-6 col-xl-3"><app-stat-card [stat]="stat" /></div>
+  }
+</section>
+
+<section class="content-card bookings-card">
+  <div class="card-heading">
+    <div>
+      <h2>Recent bookings</h2>
+      <p>Latest ticket activity across all routes</p>
+    </div>
+    <span class="record-count">{{ bookings.length }} recent</span>
+  </div>
+  <app-booking-table [bookings]="bookings" />
+</section>
+
+<div class="row g-3 lower-grid">
+  <section class="col-12 col-xl-7">
+    <div class="content-card h-100">
+      <div class="card-heading">
+        <div>
+          <h2>Bus availability</h2>
+          <p>Seat occupancy for upcoming departures</p>
+        </div>
+        <span class="live-indicator"><span></span> Today</span>
+      </div>
+      <div class="availability-list">
+        @for (bus of buses; track bus.bus) {
+          <div class="availability-item">
+            <div class="bus-icon"><i class="bi bi-bus-front" aria-hidden="true"></i></div>
+            <div class="bus-info">
+              <div class="bus-title"><strong>{{ bus.bus }}</strong><span>{{ bus.departure }}</span></div>
+              <div class="bus-route">{{ bus.route }}</div>
+              <div
+                class="progress occupancy-progress"
+                role="progressbar"
+                [attr.aria-label]="bus.bus + ' seat occupancy'"
+                [attr.aria-valuenow]="bus.bookedSeats"
+                [attr.aria-valuemin]="0"
+                [attr.aria-valuemax]="bus.totalSeats"
+              >
+                <div
+                  class="progress-bar"
+                  [style.width.%]="(bus.bookedSeats / bus.totalSeats) * 100"
+                ></div>
+              </div>
+              <div class="seat-count">{{ bus.bookedSeats }} of {{ bus.totalSeats }} seats booked</div>
+            </div>
+            <span class="bus-status" [class.boarding]="bus.status === 'Boarding'">{{ bus.status }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="col-12 col-xl-5">
+    <div class="content-card shortcuts-card h-100">
+      <div class="card-heading">
+        <div>
+          <h2>Quick navigation</h2>
+          <p>Jump to a management area</p>
+        </div>
+      </div>
+      <div class="shortcut-list">
+        <a routerLink="/admin/buses" class="shortcut-link">
+          <span class="shortcut-icon teal"><i class="bi bi-bus-front" aria-hidden="true"></i></span>
+          <span><strong>Bus management</strong><small>View fleet module</small></span>
+          <i class="bi bi-arrow-up-right shortcut-arrow" aria-hidden="true"></i>
+        </a>
+        <a routerLink="/admin/employees" class="shortcut-link">
+          <span class="shortcut-icon blue"><i class="bi bi-people" aria-hidden="true"></i></span>
+          <span><strong>Employee management</strong><small>View team module</small></span>
+          <i class="bi bi-arrow-up-right shortcut-arrow" aria-hidden="true"></i>
+        </a>
+        <a routerLink="/admin/pricing" class="shortcut-link">
+          <span class="shortcut-icon amber"><i class="bi bi-currency-exchange" aria-hidden="true"></i></span>
+          <span><strong>Price management</strong><small>View pricing module</small></span>
+          <i class="bi bi-arrow-up-right shortcut-arrow" aria-hidden="true"></i>
+        </a>
+      </div>
+      <div class="module-note"><i class="bi bi-check-circle" aria-hidden="true"></i> Module 2 management tools are active.</div>
+    </div>
+  </section>
+</div>

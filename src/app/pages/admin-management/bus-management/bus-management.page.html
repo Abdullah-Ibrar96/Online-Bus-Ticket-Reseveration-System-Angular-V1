@@ -1,0 +1,163 @@
+<app-page-header [title]="mode === 'list' ? 'Bus Management' : (mode === 'create' ? 'Add New Bus' : 'Edit Bus')"
+  [subtitle]="mode === 'list' ? 'Maintain fleet information, routes and schedules.' : 'Create or update bus information.'">
+  @if (mode === 'list') {
+    <a class="primary-btn" routerLink="/admin/buses/create"><i class="bi bi-plus-lg"></i> Add New Bus</a>
+  }
+</app-page-header>
+
+@if (notifications.toast(); as toast) {
+  <div class="toast" [class.success]="toast.tone === 'success'" [class.danger]="toast.tone === 'danger'">{{ toast.text }}</div>
+}
+
+@if (mode === 'list') {
+  <section class="management-card">
+    <div class="management-toolbar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input class="form-control" [value]="search()" (input)="search.set($any($event.target).value); page.set(1)" placeholder="Search bus number or code">
+      </div>
+      <select class="form-select" [value]="typeFilter()" (change)="typeFilter.set($any($event.target).value); page.set(1)">
+        <option value="">All bus types</option>
+        @for (type of busTypes; track type) { <option [value]="type">{{ type }}</option> }
+      </select>
+      <input class="form-control" [value]="routeFilter()" (input)="routeFilter.set($any($event.target).value); page.set(1)" placeholder="Filter route">
+      <select class="form-select" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value); page.set(1)">
+        <option value="">All statuses</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="table-responsive">
+      <table class="table management-table align-middle mb-0">
+        <thead><tr>
+          <th (click)="sort('busNumber')">Bus Number</th>
+          <th (click)="sort('identificationCode')">Code</th>
+          <th>Bus Name</th>
+          <th (click)="sort('busType')">Type</th>
+          <th (click)="sort('startingLocation')">Route</th>
+          <th>Distance</th>
+          <th>Schedule</th>
+          <th>Seats</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr></thead>
+        <tbody>
+          @for (bus of pagedBuses(); track bus.id) {
+            <tr>
+              <td class="primary-cell">{{ bus.busNumber }}</td>
+              <td>{{ bus.identificationCode }}</td>
+              <td>{{ bus.name || '—' }}</td>
+              <td>{{ bus.busType }}</td>
+              <td>{{ bus.startingLocation }} → {{ bus.destinationLocation }}</td>
+              <td>{{ bus.distance }} km</td>
+              <td>{{ bus.departureTime }} – {{ bus.arrivalTime }}</td>
+              <td>{{ bus.availableSeats }} / {{ bus.totalSeats }}</td>
+              <td><app-status-badge [status]="bus.status" /></td>
+              <td>
+                <div class="action-group">
+                  <button class="icon-btn" title="View details" (click)="selectedBus.set(bus)"><i class="bi bi-eye"></i></button>
+                  <a class="icon-btn" title="Edit" [routerLink]="['/admin/buses/edit', bus.id]"><i class="bi bi-pencil"></i></a>
+                  <button class="icon-btn danger" title="Delete" (click)="pendingDelete.set(bus)"><i class="bi bi-trash3"></i></button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="10"><div class="empty-state"><i class="bi bi-bus-front fs-3 d-block mb-2"></i>No buses match the current filters.</div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-row">
+      <span>{{ filteredBuses().length }} bus records</span>
+      <nav>
+        <button [disabled]="page() === 1" (click)="changePage(page() - 1)"><i class="bi bi-chevron-left"></i></button>
+        @for (item of pages(); track item) {
+          <button [class.active]="page() === item" (click)="changePage(item)">{{ item }}</button>
+        }
+      </nav>
+    </div>
+  </section>
+}
+
+@if (mode !== 'list') {
+  <form class="management-card form-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="form-section">
+      <h2>Basic Bus Information</h2>
+      <div class="form-grid">
+        <div class="field"><label>Bus Number *</label><input class="form-control" formControlName="busNumber">
+          @if (form.controls.busNumber.touched && form.controls.busNumber.invalid) { <span class="field-error">Bus number is required.</span> }</div>
+        <div class="field"><label>Bus Name</label><input class="form-control" formControlName="name"></div>
+        <div class="field"><label>Five-digit Identification Code *</label><input class="form-control" maxlength="5" formControlName="identificationCode">
+          @if (form.controls.identificationCode.touched && form.controls.identificationCode.invalid) { <span class="field-error">Enter exactly five digits.</span> }</div>
+        <div class="field"><label>Bus Type *</label><select class="form-select" formControlName="busType">
+          @for (type of busTypes; track type) { <option [value]="type">{{ type }}</option> }</select></div>
+      </div>
+    </section>
+    <section class="form-section">
+      <h2>Route Information</h2>
+      <div class="form-grid">
+        <div class="field"><label>Starting Location *</label><input class="form-control" formControlName="startingLocation"></div>
+        <div class="field"><label>Destination Location *</label><input class="form-control" formControlName="destinationLocation"></div>
+        <div class="field"><label>Total Distance (KM) *</label><input class="form-control" type="number" min="0.1" formControlName="distance"></div>
+        <div class="field"><label>Bus Status *</label><select class="form-select" formControlName="status"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+      </div>
+      <div class="mt-3">
+        <button type="button" class="secondary-btn" (click)="addStop()"><i class="bi bi-plus-lg"></i> Add Intermediate Stop</button>
+        <div class="stop-list mt-2" formArrayName="intermediateStops">
+          @for (stop of stops.controls; track $index) {
+            <div class="stop-row" [formGroupName]="$index">
+              <input class="form-control" placeholder="Stop name" formControlName="stopName">
+              <input class="form-control" type="number" min="1" placeholder="Order" formControlName="stopOrder">
+              <input class="form-control" type="number" min="0" placeholder="Distance km" formControlName="distanceFromStart">
+              <button type="button" class="icon-btn danger" (click)="removeStop($index)"><i class="bi bi-trash3"></i></button>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+    <section class="form-section">
+      <h2>Schedule &amp; Seats</h2>
+      <div class="form-grid">
+        <div class="field"><label>Departure Time *</label><input class="form-control" type="time" formControlName="departureTime"></div>
+        <div class="field"><label>Arrival Time *</label><input class="form-control" type="time" formControlName="arrivalTime"></div>
+        <div class="field"><label>Total Seats *</label><input class="form-control" type="number" min="1" formControlName="totalSeats"></div>
+        <div class="field"><label>Available Seats *</label><input class="form-control" type="number" min="0" formControlName="availableSeats"></div>
+      </div>
+    </section>
+    <div class="form-actions">
+      <button type="button" class="secondary-btn" (click)="resetForm()">Reset Form</button>
+      <a class="secondary-btn" routerLink="/admin/buses">Cancel</a>
+      <button type="submit" class="primary-btn">{{ mode === 'edit' ? 'Save Changes' : 'Save Bus' }}</button>
+    </div>
+  </form>
+}
+
+@if (selectedBus(); as bus) {
+  <div class="modal-backdrop" (click)="selectedBus.set(null)">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header"><h2>Bus Details — {{ bus.busNumber }}</h2><button class="icon-btn" (click)="selectedBus.set(null)"><i class="bi bi-x-lg"></i></button></div>
+      <div class="modal-body detail-grid">
+        <div class="detail-item"><label>Identification Code</label><strong>{{ bus.identificationCode }}</strong></div>
+        <div class="detail-item"><label>Bus Name</label><strong>{{ bus.name || '—' }}</strong></div>
+        <div class="detail-item"><label>Category</label><strong>{{ bus.busType }}</strong></div>
+        <div class="detail-item"><label>Status</label><strong>{{ bus.status }}</strong></div>
+        <div class="detail-item"><label>Route</label><strong>{{ bus.startingLocation }} → {{ bus.destinationLocation }}</strong></div>
+        <div class="detail-item"><label>Distance</label><strong>{{ bus.distance }} km</strong></div>
+        <div class="detail-item"><label>Schedule</label><strong>{{ bus.departureTime }} – {{ bus.arrivalTime }}</strong></div>
+        <div class="detail-item"><label>Seats</label><strong>{{ bus.availableSeats }} available / {{ bus.totalSeats }} total</strong></div>
+        <div class="detail-item"><label>Intermediate Stops</label><strong>{{ bus.intermediateStops.length ? bus.intermediateStops.map(stop => stop.stopName).join(', ') : 'None' }}</strong></div>
+      </div>
+      <div class="modal-footer"><button class="secondary-btn" (click)="selectedBus.set(null)">Close</button></div>
+    </div>
+  </div>
+}
+
+@if (pendingDelete(); as bus) {
+  <div class="modal-backdrop" (click)="pendingDelete.set(null)">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header"><h2>Confirm Delete</h2><button class="icon-btn" (click)="pendingDelete.set(null)"><i class="bi bi-x-lg"></i></button></div>
+      <div class="modal-body"><p>Delete <strong>{{ bus.busNumber }}</strong> (code {{ bus.identificationCode }})? This mock record will be removed.</p></div>
+      <div class="modal-footer"><button class="secondary-btn" (click)="pendingDelete.set(null)">Cancel</button><button class="danger-btn" (click)="confirmDelete()">Confirm Delete</button></div>
+    </div>
+  </div>
+}

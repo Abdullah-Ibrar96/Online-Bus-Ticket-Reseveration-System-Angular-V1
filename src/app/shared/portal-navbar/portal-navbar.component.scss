@@ -1,0 +1,58 @@
+.topbar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  min-height: 4.6rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.75rem;
+  border-bottom: 1px solid #e9edf2;
+  background: rgb(255 255 255 / 96%);
+  backdrop-filter: blur(12px);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mobile-menu-button {
+  display: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  place-items: center;
+  border: 1px solid #e7ebf0;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #324967;
+  font-size: 1.2rem;
+}
+
+.environment-label {
+  align-items: center;
+  gap: 0.5rem;
+  color: #748398;
+  font-size: 0.75rem;
+}
+
+.environment-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #2da27c;
+  box-shadow: 0 0 0 3px #e7f5ef;
+}
+
+@media (max-width: 767.98px) {
+  .topbar {
+    min-height: 4.25rem;
+    padding: 0 1rem;
+  }
+
+  .mobile-menu-button {
+    display: grid;
+  }
+}

@@ -1,0 +1,48 @@
+.booking-table {
+  min-width: 760px;
+  color: #5f6f84;
+  font-size: 0.82rem;
+}
+
+thead th {
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid #edf0f4;
+  background: #fafbfd;
+  color: #8693a4;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 1rem 1.1rem;
+  border-bottom-color: #f0f2f5;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.booking-id {
+  color: #3e5677;
+  font-weight: 700;
+}
+
+.passenger-name {
+  color: #263a57;
+  font-weight: 600;
+}
+
+.amount {
+  color: #263a57;
+  font-weight: 600;
+}
+
+.empty-state {
+  padding: 2.5rem;
+  color: #8794a5;
+  text-align: center;
+}

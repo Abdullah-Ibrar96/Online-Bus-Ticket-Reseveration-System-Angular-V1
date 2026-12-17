@@ -1,0 +1,36 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #172a46;
+  white-space: nowrap;
+}
+
+.brand-symbol {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: #e8f4f3;
+  color: #137b78;
+  font-size: 1.15rem;
+}
+
+.brand-copy {
+  display: grid;
+  line-height: 1.15;
+}
+
+strong {
+  font-size: 0.98rem;
+  letter-spacing: -0.02em;
+}
+
+small {
+  margin-top: 0.2rem;
+  color: #8090a4;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}

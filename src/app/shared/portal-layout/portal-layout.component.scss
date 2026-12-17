@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.portal-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #f6f8fa;
+}
+
+.portal-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.portal-content {
+  width: min(100%, 1600px);
+  margin: 0 auto;
+  padding: 2rem 2rem 2.5rem;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .portal-sidebar {
+    position: fixed;
+    z-index: 12;
+    inset: 0 auto 0 0;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+  }
+
+  .portal-shell.sidebar-open .portal-sidebar {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    z-index: 11;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgb(17 33 53 / 42%);
+  }
+
+  .portal-content {
+    padding: 1.5rem 1rem 2rem;
+  }
+}

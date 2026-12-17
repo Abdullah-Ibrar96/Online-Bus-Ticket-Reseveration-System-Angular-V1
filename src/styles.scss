@@ -1,0 +1,73 @@
+@use './app/pages/admin-management/management';
+
+:root {
+  color-scheme: light;
+  font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --src-ink: #1d314d;
+  --src-muted: #7d8b9d;
+  --src-teal: #147c78;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: #f6f8fa;
+}
+
+body {
+  color: var(--src-ink);
+  font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 0.9rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgb(20 124 120 / 34%);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #d3ebe7;
+  color: #17364b;
+}
+
+@media print {
+  .portal-sidebar,
+  app-portal-sidebar,
+  app-portal-navbar,
+  .print-actions,
+  .sidebar-backdrop {
+    display: none !important;
+  }
+
+  .portal-shell,
+  .portal-main,
+  .portal-content {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+}
+

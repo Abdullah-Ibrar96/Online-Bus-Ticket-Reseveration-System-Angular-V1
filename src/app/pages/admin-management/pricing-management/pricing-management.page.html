@@ -1,0 +1,149 @@
+<app-page-header [title]="mode === 'list' ? 'Price Management' : (mode === 'create' ? 'Add New Price' : 'Edit Price')"
+  [subtitle]="mode === 'list' ? 'Maintain route fares and age-based pricing rules.' : 'Create or update pricing records.'">
+  @if (mode === 'list') {
+    <a class="primary-btn" routerLink="/admin/pricing/create"><i class="bi bi-plus-lg"></i> Add New Price</a>
+  }
+</app-page-header>
+
+@if (notifications.toast(); as toast) {
+  <div class="toast" [class.success]="toast.tone === 'success'" [class.danger]="toast.tone === 'danger'">{{ toast.text }}</div>
+}
+
+@if (mode === 'list') {
+  <section class="management-card">
+    <div class="management-toolbar">
+      <div class="search-box"><i class="bi bi-search"></i>
+        <input class="form-control" [value]="search()" (input)="search.set($any($event.target).value); page.set(1)" placeholder="Search starting or destination">
+      </div>
+      <select class="form-select" [value]="typeFilter()" (change)="typeFilter.set($any($event.target).value); page.set(1)">
+        <option value="">All bus types</option>
+        @for (type of busTypes; track type) { <option [value]="type">{{ type }}</option> }
+      </select>
+      <select class="form-select" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value); page.set(1)">
+        <option value="">All statuses</option><option value="Active">Active</option><option value="Inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="table-responsive">
+      <table class="table management-table align-middle mb-0">
+        <thead><tr>
+          <th (click)="sort('id')">Price ID</th>
+          <th (click)="sort('startingLocation')">Starting</th>
+          <th (click)="sort('destinationLocation')">Destination</th>
+          <th (click)="sort('distance')">Distance</th>
+          <th (click)="sort('busType')">Bus Type</th>
+          <th (click)="sort('baseFare')">Base Fare</th>
+          <th>Age Category</th><th>Tax</th><th>Status</th><th class="text-end">Actions</th>
+        </tr></thead>
+        <tbody>
+          @for (price of pagedPrices(); track price.id) {
+            <tr>
+              <td class="primary-cell">PR-{{ price.id }}</td>
+              <td>{{ price.startingLocation }}</td>
+              <td>{{ price.destinationLocation }}</td>
+              <td>{{ price.distance }} km</td>
+              <td>{{ price.busType }}</td>
+              <td>{{ price.baseFare | number:'1.2-2' }}</td>
+              <td>Age-based rules</td>
+              <td>{{ price.taxPercentage }}%</td>
+              <td><app-status-badge [status]="price.status" /></td>
+              <td><div class="action-group">
+                <button class="icon-btn" title="View details" (click)="selectedPrice.set(price)"><i class="bi bi-eye"></i></button>
+                <a class="icon-btn" title="Edit" [routerLink]="['/admin/pricing/edit', price.id]"><i class="bi bi-pencil"></i></a>
+                <button class="icon-btn danger" title="Deactivate or delete" (click)="pendingDelete.set(price)"><i class="bi bi-trash3"></i></button>
+              </div></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="10"><div class="empty-state"><i class="bi bi-currency-exchange fs-3 d-block mb-2"></i>No pricing records match the current filters.</div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination-row">
+      <span>{{ filteredPrices().length }} price records</span>
+      <nav>
+        <button [disabled]="page() === 1" (click)="changePage(page() - 1)"><i class="bi bi-chevron-left"></i></button>
+        @for (item of pages(); track item) {
+          <button [class.active]="page() === item" (click)="changePage(item)">{{ item }}</button>
+        }
+      </nav>
+    </div>
+  </section>
+}
+
+@if (mode !== 'list') {
+  <form class="management-card form-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="form-section">
+      <h2>Route Information</h2>
+      <div class="form-grid">
+        <div class="field"><label>Starting Location *</label><input class="form-control" formControlName="startingLocation"></div>
+        <div class="field"><label>Destination Location *</label><input class="form-control" formControlName="destinationLocation"></div>
+        <div class="field"><label>Distance (KM) *</label><input class="form-control" type="number" min="0.1" formControlName="distance"></div>
+      </div>
+    </section>
+    <section class="form-section">
+      <h2>Bus and Fare Information</h2>
+      <div class="form-grid">
+        <div class="field"><label>Bus Type *</label><select class="form-select" formControlName="busType">
+          @for (type of busTypes; track type) { <option [value]="type">{{ type }}</option> }</select></div>
+        <div class="field"><label>Base Fare *</label><input class="form-control" type="number" min="0" formControlName="baseFare"
+          (input)="refreshFarePreview()"></div>
+        <div class="field"><label>Tax Percentage *</label><input class="form-control" type="number" min="0" max="100" formControlName="taxPercentage"
+          (input)="refreshFarePreview()"></div>
+        <div class="field"><label>Additional Charges</label><input class="form-control" type="number" min="0" formControlName="additionalCharges"
+          (input)="refreshFarePreview()"></div>
+        <div class="field"><label>Price Status *</label><select class="form-select" formControlName="status"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+      </div>
+    </section>
+    <section class="form-section">
+      <h2>Age-Based Fare Preview</h2>
+      <div class="form-grid">
+        <div class="field"><label>Customer Age</label><input class="form-control" type="number" min="0" [value]="previewAge()"
+          (input)="previewAge.set(+$any($event.target).value); refreshFarePreview()"></div>
+      </div>
+      @if (farePreview(); as preview) {
+        <div class="detail-grid mt-3">
+          <div class="detail-item"><label>Base Fare</label><strong>{{ preview.baseFare | number:'1.2-2' }}</strong></div>
+          <div class="detail-item"><label>Age Category</label><strong>{{ preview.ageCategory }}</strong></div>
+          <div class="detail-item"><label>Applicable Discount</label><strong>{{ preview.discountPercentage }}%</strong></div>
+          <div class="detail-item"><label>Discount Amount</label><strong>{{ preview.discountAmount | number:'1.2-2' }}</strong></div>
+          <div class="detail-item"><label>Tax Amount</label><strong>{{ preview.taxAmount | number:'1.2-2' }}</strong></div>
+          <div class="detail-item"><label>Final Estimated Fare</label><strong>{{ preview.finalFare | number:'1.2-2' }}</strong></div>
+        </div>
+      }
+    </section>
+    <div class="form-actions">
+      <button type="button" class="secondary-btn" (click)="resetForm()">Reset Form</button>
+      <a class="secondary-btn" routerLink="/admin/pricing">Cancel</a>
+      <button type="submit" class="primary-btn">{{ mode === 'edit' ? 'Save Changes' : 'Save Price' }}</button>
+    </div>
+  </form>
+}
+
+@if (selectedPrice(); as price) {
+  <div class="modal-backdrop" (click)="selectedPrice.set(null)">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header"><h2>Price Details — PR-{{ price.id }}</h2><button class="icon-btn" (click)="selectedPrice.set(null)"><i class="bi bi-x-lg"></i></button></div>
+      <div class="modal-body detail-grid">
+        <div class="detail-item"><label>Route</label><strong>{{ price.startingLocation }} → {{ price.destinationLocation }}</strong></div>
+        <div class="detail-item"><label>Distance</label><strong>{{ price.distance }} km</strong></div>
+        <div class="detail-item"><label>Bus Category</label><strong>{{ price.busType }}</strong></div>
+        <div class="detail-item"><label>Base Fare</label><strong>{{ price.baseFare | number:'1.2-2' }}</strong></div>
+        <div class="detail-item"><label>Additional Charges</label><strong>{{ price.additionalCharges | number:'1.2-2' }}</strong></div>
+        <div class="detail-item"><label>Tax</label><strong>{{ price.taxPercentage }}%</strong></div>
+        <div class="detail-item"><label>Status</label><strong>{{ price.status }}</strong></div>
+        <div class="detail-item"><label>Age Rules</label><strong>Free ≤5; 50%: 6–12; Full: 13–50; 30% off: 50+</strong></div>
+      </div>
+      <div class="modal-footer"><button class="secondary-btn" (click)="selectedPrice.set(null)">Close</button></div>
+    </div>
+  </div>
+}
+
+@if (pendingDelete(); as price) {
+  <div class="modal-backdrop" (click)="pendingDelete.set(null)">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header"><h2>Confirm Delete</h2><button class="icon-btn" (click)="pendingDelete.set(null)"><i class="bi bi-x-lg"></i></button></div>
+      <div class="modal-body"><p>Delete price record <strong>PR-{{ price.id }}</strong> for {{ price.startingLocation }} → {{ price.destinationLocation }}?</p></div>
+      <div class="modal-footer"><button class="secondary-btn" (click)="pendingDelete.set(null); deactivate(price)">Deactivate Instead</button><button class="secondary-btn" (click)="pendingDelete.set(null)">Cancel</button><button class="danger-btn" (click)="confirmDelete()">Confirm Delete</button></div>
+    </div>
+  </div>
+}

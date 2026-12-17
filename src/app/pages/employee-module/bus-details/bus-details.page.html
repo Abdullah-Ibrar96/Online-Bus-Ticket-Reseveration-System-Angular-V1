@@ -1,0 +1,51 @@
+<app-page-header title="Bus Details" subtitle="Review route, capacity and applicable fare" />
+
+@if (bus; as selected) {
+  <section class="details-layout">
+    <article class="content-card primary-details">
+      <div class="details-heading">
+        <div>
+          <span class="bus-code">{{ selected.identificationCode }}</span>
+          <h2>{{ selected.busNumber }}</h2>
+          <p>{{ selected.name }} · {{ selected.busType }}</p>
+        </div>
+        <span class="status-badge" [class.inactive]="selected.status === 'Inactive'">{{ selected.status }}</span>
+      </div>
+      <div class="detail-grid">
+        <div><small>Starting location</small><strong>{{ start }}</strong></div>
+        <div><small>Destination</small><strong>{{ destination }}</strong></div>
+        <div><small>Travel date</small><strong>{{ date }}</strong></div>
+        <div><small>Departure time</small><strong>{{ selected.departureTime }}</strong></div>
+        <div><small>Arrival time</small><strong>{{ selected.arrivalTime }}</strong></div>
+        <div><small>Total distance</small><strong>{{ selected.distance }} km</strong></div>
+        <div><small>Seating capacity</small><strong>{{ selected.totalSeats }}</strong></div>
+        <div><small>Available seats</small><strong>{{ availableSeats }}</strong></div>
+      </div>
+    </article>
+
+    <aside class="content-card route-details">
+      <h2>Route details</h2>
+      <ol class="route-list">
+        <li><span></span><div><small>Start</small><strong>{{ selected.startingLocation }}</strong></div></li>
+        @for (stop of selected.intermediateStops; track stop.stopOrder) {
+          <li><span></span><div><small>Intermediate stop · {{ stop.distanceFromStart }} km</small><strong>{{ stop.stopName }}</strong></div></li>
+        }
+        <li><span></span><div><small>Destination</small><strong>{{ selected.destinationLocation }}</strong></div></li>
+      </ol>
+      <div class="fare-panel">
+        <small>Applicable base fare</small>
+        <strong>{{ price ? ('Rs. ' + (price.baseFare | number:'1.0-2')) : 'Not configured' }}</strong>
+        @if (!price) { <p>No matching active pricing record exists for this journey and bus type.</p> }
+      </div>
+      <div class="detail-actions">
+        <a class="secondary-btn" routerLink="/employee/enquiry">Back to search</a>
+        <button class="primary-btn" type="button" [disabled]="selected.status !== 'Active' || availableSeats === 0" (click)="proceed()">Select seats</button>
+      </div>
+    </aside>
+  </section>
+} @else {
+  <section class="content-card empty-state">
+    <h2>Bus not found</h2>
+    <a class="primary-btn" routerLink="/employee/enquiry">Return to enquiry</a>
+  </section>
+}

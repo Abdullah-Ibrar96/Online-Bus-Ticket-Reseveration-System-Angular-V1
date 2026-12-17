@@ -1,0 +1,30 @@
+.ticket-layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1rem; }
+.content-card { border: 1px solid #edf0f3; border-radius: .85rem; background: #fff; box-shadow: 0 8px 24px rgb(31 54 76 / 4%); }
+.ticket-card, .fare-card { padding: 1.25rem; }
+.ticket-heading { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 1rem; border-bottom: 1px solid #edf0f3; }
+.ticket-heading h2 { margin: .25rem 0 0; color: #20334d; }
+.reference { color: #147c78; font-size: .72rem; font-weight: 800; }
+.status-badge { padding: .35rem .55rem; border-radius: 999px; background: #eaf6f2; color: #147c78; font-size: .68rem; font-weight: 800; }
+.status-badge.cancelled { background: #f9ecea; color: #b94f48; }
+.detail-section { margin-top: 1.25rem; }
+.detail-section h3, .fare-card h3 { margin: 0 0 .85rem; color: #20334d; font-size: .95rem; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.detail-grid small { display: block; color: #929dac; font-size: .68rem; text-transform: uppercase; }
+.detail-grid strong { color: #20334d; }
+.passenger-table { border: 1px solid #edf0f3; border-radius: .55rem; overflow: hidden; }
+.passenger-row { display: grid; grid-template-columns: 1.5fr .5fr .5fr 1fr; gap: .5rem; padding: .75rem; border-bottom: 1px solid #edf0f3; color: #64758a; font-size: .75rem; }
+.passenger-row:last-child { border-bottom: 0; }
+.passenger-row.heading { background: #f8fafb; color: #929dac; font-size: .65rem; font-weight: 800; text-transform: uppercase; }
+.passenger-row strong { color: #20334d; }
+.fare-card dl { margin: 0; }
+.fare-card dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid #f0f2f4; }
+.fare-card dt { color: #929dac; font-size: .72rem; }
+.fare-card dd { margin: 0; color: #20334d; font-size: .75rem; font-weight: 700; }
+.fare-card dl .grand-total { border-bottom: 0; border-top: 2px solid #20334d; margin-top: .35rem; }
+.grand-total dt, .grand-total dd { color: #20334d; font-size: .9rem; }
+.ticket-actions { display: grid; gap: .55rem; margin-top: 1rem; }
+.primary-btn, .secondary-btn { display: inline-flex; justify-content: center; align-items: center; gap: .4rem; min-height: 2.55rem; border-radius: .55rem; padding: .55rem .9rem; text-decoration: none; font-weight: 700; }
+.primary-btn { border: 1px solid #147c78; background: #147c78; color: #fff; }
+.secondary-btn { border: 1px solid #dde4ea; background: #fff; color: #53657a; }
+.empty-state { padding: 3rem; text-align: center; }
+@media (max-width: 767.98px) { .ticket-layout { grid-template-columns: 1fr; } .detail-grid { grid-template-columns: 1fr; } .passenger-row { grid-template-columns: 1fr 1fr; } }

@@ -1,0 +1,162 @@
+.date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #e6ebf0;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #718198;
+  font-size: 0.74rem;
+}
+
+.date-chip i {
+  color: #368a82;
+}
+
+.stat-grid {
+  margin-bottom: 1rem;
+}
+
+.content-card {
+  overflow: hidden;
+  border: 1px solid #e8edf2;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 3px 14px rgb(23 42 70 / 3%);
+}
+
+.bookings-card {
+  margin-bottom: 1rem;
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.35rem;
+}
+
+.card-heading h2 {
+  margin: 0;
+  color: #263a57;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.card-heading p {
+  margin: 0.35rem 0 0;
+  color: #8a97a7;
+  font-size: 0.74rem;
+}
+
+.record-count {
+  padding: 0.36rem 0.6rem;
+  border-radius: 0.5rem;
+  background: #f3f6f8;
+  color: #738198;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 0 1.35rem 0.35rem;
+}
+
+.action-card {
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem;
+  border: 1px solid #edf0f3;
+  border-radius: 0.8rem;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.action-card:hover,
+.action-card:focus-visible {
+  border-color: #b7d9d4;
+  background: #fbfdfc;
+  outline: none;
+}
+
+.action-icon {
+  display: grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+}
+
+.booking-action .action-icon {
+  background: #e8f5f2;
+  color: #21847d;
+}
+
+.enquiry-action .action-icon {
+  background: #edf3fd;
+  color: #4a77b7;
+}
+
+.action-copy {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.action-copy strong {
+  color: #354a65;
+  font-size: 0.77rem;
+}
+
+.action-copy small {
+  color: #929eac;
+  font-size: 0.67rem;
+}
+
+.action-arrow {
+  margin-left: auto;
+  color: #8392a4;
+}
+
+.module-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 1.35rem 1.2rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #f0f2f5;
+  color: #8996a6;
+  font-size: 0.65rem;
+}
+
+.module-note i {
+  color: #498d85;
+}
+
+@media (max-width: 767.98px) {
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .card-heading {
+    padding-inline: 1rem;
+  }
+
+  .action-grid {
+    padding-inline: 1rem;
+  }
+
+  .module-note {
+    margin-inline: 1rem;
+  }
+}
