@@ -1,4 +1,4 @@
-@if (booking; as ticket) {
+@if (booking(); as ticket) {
   <div class="print-actions">
     <a class="secondary-btn" [routerLink]="['/employee/tickets', ticket.id]"><i class="bi bi-arrow-left"></i> Back</a>
     <button class="primary-btn" type="button" (click)="printTicket()"><i class="bi bi-printer"></i> Print ticket</button>

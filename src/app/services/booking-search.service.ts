@@ -1,4 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Booking, SearchFilters } from '../models/module3.models';
 import { BookingService } from './booking.service';
 
@@ -11,31 +14,16 @@ export interface BookingSearchResult {
 
 @Injectable({ providedIn: 'root' })
 export class BookingSearchService {
-  private readonly bookings = inject(BookingService);
+  private readonly http = inject(HttpClient);
 
-  search(filters: SearchFilters): BookingSearchResult[] {
-    const results: BookingSearchResult[] = [];
-    for (const booking of this.bookings.bookings()) {
-      for (const passenger of booking.passengers) {
-        const matches =
-          (!filters.startingLocation || booking.journey.startingLocation.toLowerCase().includes(filters.startingLocation.trim().toLowerCase())) &&
-          (!filters.destinationLocation || booking.journey.destinationLocation.toLowerCase().includes(filters.destinationLocation.trim().toLowerCase())) &&
-          (!filters.customerName || passenger.name.toLowerCase().includes(filters.customerName.trim().toLowerCase())) &&
-          (filters.customerAge === null || passenger.age === filters.customerAge) &&
-          (!filters.travelDate || booking.journey.travelDate === filters.travelDate) &&
-          (!filters.departureTime || booking.journey.departureTime === filters.departureTime) &&
-          (!filters.busNumber || booking.journey.busNumber.toLowerCase().includes(filters.busNumber.trim().toLowerCase())) &&
-          (!filters.status || booking.status === filters.status);
-        if (matches) {
-          results.push({
-            booking,
-            customerName: passenger.name,
-            customerAge: passenger.age,
-            seatNumber: passenger.seatNumber,
-          });
-        }
-      }
-    }
-    return results;
+  async search(filters: SearchFilters): Promise<BookingSearchResult[]> {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== '' && value !== null) params = params.set(key, String(value));
+    });
+    const response = await firstValueFrom(this.http.get<
+      BookingSearchResult[] | { items: BookingSearchResult[] }
+    >(`${environment.apiBaseUrl}/bookings/search`, { params }));
+    return Array.isArray(response) ? response : response.items ?? [];
   }
 }

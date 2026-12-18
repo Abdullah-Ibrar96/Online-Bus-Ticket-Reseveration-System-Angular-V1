@@ -178,53 +178,6 @@
   font-size: 0.7rem;
 }
 
-.demo-access {
-  margin-top: 2rem;
-  padding: 0.95rem 1rem;
-  border: 1px solid #e8edf0;
-  border-radius: 0.75rem;
-  background: #fbfcfc;
-}
-
-.demo-title {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.7rem;
-  color: #455972;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.demo-title i {
-  color: #328b83;
-}
-
-.demo-accounts {
-  display: grid;
-  gap: 0.45rem;
-}
-
-.demo-account {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  color: #718198;
-  font-size: 0.72rem;
-}
-
-.demo-account code {
-  color: #415975;
-  font-size: 0.7rem;
-}
-
-.demo-access > small {
-  display: block;
-  margin-top: 0.7rem;
-  color: #a0aab6;
-  font-size: 0.65rem;
-}
 
 .login-footer {
   margin-top: auto;
@@ -477,11 +430,5 @@
 @media (max-width: 380px) {
   .login-panel {
     padding-inline: 1rem;
-  }
-
-  .demo-account {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.15rem;
   }
 }

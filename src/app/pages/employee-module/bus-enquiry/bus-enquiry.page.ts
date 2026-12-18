@@ -48,6 +48,10 @@ export class BusEnquiryPage {
     departureTime: [''],
   });
 
+  constructor() {
+    this.busService.loadAll();
+  }
+
   readonly filteredResults = computed(() => {
     let records = this.results().filter((result) =>
       (!this.typeFilter() || result.bus.busType === this.typeFilter()) &&
@@ -66,12 +70,12 @@ export class BusEnquiryPage {
     });
   });
 
-  search(): void {
+  async search(): Promise<void> {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const value = this.form.getRawValue();
     if (value.startingLocation.trim().toLowerCase() === value.destinationLocation.trim().toLowerCase()) return;
-    this.results.set(this.enquiry.search(value));
+    this.results.set(await this.enquiry.search(value));
     this.searched.set(true);
   }
 

@@ -35,7 +35,7 @@
 .confirmation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; text-align: left; }
 .confirmation-grid small { display: block; color: #929dac; text-transform: uppercase; }
 .confirmation-grid strong { color: #20334d; }
-.mock-note { color: #64758a; font-size: .75rem; }
+.status-note { color: #64758a; font-size: .75rem; }
 .confirmation-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; }
 .confirmation-actions a { text-decoration: none; }
 .modal-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgb(20 39 60 / 48%); }

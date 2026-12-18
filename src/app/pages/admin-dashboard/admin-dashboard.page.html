@@ -6,7 +6,7 @@
 </app-page-header>
 
 <section class="row g-3 stat-grid" aria-label="Administration summary">
-  @for (stat of statistics; track stat.label) {
+  @for (stat of statistics(); track stat.label) {
     <div class="col-12 col-sm-6 col-xl-3"><app-stat-card [stat]="stat" /></div>
   }
 </section>
@@ -17,9 +17,9 @@
       <h2>Recent bookings</h2>
       <p>Latest ticket activity across all routes</p>
     </div>
-    <span class="record-count">{{ bookings.length }} recent</span>
+    <span class="record-count">{{ bookings().length }} recent</span>
   </div>
-  <app-booking-table [bookings]="bookings" />
+  <app-booking-table [bookings]="bookings()" />
 </section>
 
 <div class="row g-3 lower-grid">
@@ -33,7 +33,7 @@
         <span class="live-indicator"><span></span> Today</span>
       </div>
       <div class="availability-list">
-        @for (bus of buses; track bus.bus) {
+        @for (bus of buses(); track bus.bus) {
           <div class="availability-item">
             <div class="bus-icon"><i class="bi bi-bus-front" aria-hidden="true"></i></div>
             <div class="bus-info">

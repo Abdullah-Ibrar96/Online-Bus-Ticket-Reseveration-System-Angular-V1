@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MOCK_USERS } from '../../data/mock-users';
 import { AuthService } from '../../services/auth.service';
 import { BrandMarkComponent } from '../../shared/brand-mark/brand-mark.component';
 
@@ -23,7 +22,6 @@ export class LoginPage {
   protected readonly passwordVisible = signal(false);
   protected readonly isLoading = signal(false);
   protected readonly invalidCredentials = signal(false);
-  protected readonly demoAccounts = MOCK_USERS;
 
   async submit(): Promise<void> {
     this.invalidCredentials.set(false);

@@ -1,4 +1,4 @@
-<app-page-header title="Ticket Cancellation" subtitle="Search a booking, review eligibility and calculate the mock refund" />
+<app-page-header title="Ticket Cancellation" subtitle="Search a booking, review eligibility and calculate the refund" />
 
 @if (!cancellation()) {
   <section class="content-card cancellation-search">
@@ -73,9 +73,9 @@
       <div><small>Cancellation date</small><strong>{{ cancellation()!.cancellationDate }}</strong></div>
       <div><small>Original amount</small><strong>Rs. {{ cancellation()!.originalAmount | number:'1.2-2' }}</strong></div>
       <div><small>Deduction</small><strong>Rs. {{ cancellation()!.deductionAmount | number:'1.2-2' }}</strong></div>
-      <div><small>Mock refund amount</small><strong>Rs. {{ cancellation()!.refundAmount | number:'1.2-2' }}</strong></div>
+      <div><small>Refund amount</small><strong>Rs. {{ cancellation()!.refundAmount | number:'1.2-2' }}</strong></div>
     </div>
-    <p class="mock-note">This is a frontend mock cancellation record. No actual money was transferred.</p>
+    <p class="status-note">This page records the API-confirmed cancellation. Financial settlement status is controlled by the backend payment process.</p>
     <div class="confirmation-actions">
       @if (booking(); as found) { <a class="primary-btn" [routerLink]="['/employee/tickets', found.id]">View booking details</a> }
       <button class="secondary-btn" type="button" (click)="reset()">Search another booking</button>

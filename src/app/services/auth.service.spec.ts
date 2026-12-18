@@ -1,44 +1,51 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
   let service: AuthService;
+  let http: HttpTestingController;
 
   beforeEach(() => {
-    vi.useFakeTimers();
-    TestBed.configureTestingModule({ providers: [AuthService] });
+    TestBed.configureTestingModule({
+      providers: [AuthService, provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => {
-    TestBed.resetTestingModule();
-    vi.useRealTimers();
-  });
+  afterEach(() => http.verify());
 
-  it('authenticates the demo administrator and keeps their role in session state', async () => {
-    const login = service.login('admin', 'Admin@123');
-    await vi.advanceTimersByTimeAsync(650);
+  it('authenticates a user returned by the API', async () => {
+    const login = service.login('employee', 'password');
+    const request = http.expectOne((candidate) => candidate.url.endsWith('/auth/login'));
+    expect(request.request.method).toBe('POST');
+    request.flush({
+      user: {
+        id: 'USR-002',
+        username: 'employee',
+        displayName: 'Employee',
+        role: 'employee',
+        title: 'Booking Officer',
+      },
+    });
 
-    await expect(login).resolves.toMatchObject({ role: 'admin', displayName: 'Alex Morgan' });
-    expect(service.currentUser()?.role).toBe('admin');
-  });
-
-  it('rejects invalid credentials without changing the current user', async () => {
-    const login = service.login('admin', 'incorrect');
-    await vi.advanceTimersByTimeAsync(650);
-
-    await expect(login).resolves.toBeNull();
-    expect(service.currentUser()).toBeNull();
+    await expect(login).resolves.toMatchObject({ role: 'employee' });
   });
 
   it('clears the current user on logout', async () => {
-    const login = service.login('employee', 'Travel@123');
-    await vi.advanceTimersByTimeAsync(650);
-    await login;
-
-    service.logout();
-
+    service.currentUser.set({
+      id: 'USR-002',
+      username: 'employee',
+      displayName: 'Employee',
+      role: 'employee',
+      title: 'Booking Officer',
+    });
+    const logout = service.logout();
+    http.expectOne((candidate) => candidate.url.endsWith('/auth/logout')).flush({});
+    await logout;
     expect(service.currentUser()).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 <app-page-header title="Bus Details" subtitle="Review route, capacity and applicable fare" />
 
-@if (bus; as selected) {
+@if (bus(); as selected) {
   <section class="details-layout">
     <article class="content-card primary-details">
       <div class="details-heading">
@@ -19,7 +19,7 @@
         <div><small>Arrival time</small><strong>{{ selected.arrivalTime }}</strong></div>
         <div><small>Total distance</small><strong>{{ selected.distance }} km</strong></div>
         <div><small>Seating capacity</small><strong>{{ selected.totalSeats }}</strong></div>
-        <div><small>Available seats</small><strong>{{ availableSeats }}</strong></div>
+        <div><small>Available seats</small><strong>{{ availableSeats() }}</strong></div>
       </div>
     </article>
 
@@ -39,7 +39,7 @@
       </div>
       <div class="detail-actions">
         <a class="secondary-btn" routerLink="/employee/enquiry">Back to search</a>
-        <button class="primary-btn" type="button" [disabled]="selected.status !== 'Active' || availableSeats === 0" (click)="proceed()">Select seats</button>
+        <button class="primary-btn" type="button" [disabled]="selected.status !== 'Active' || availableSeats() === 0" (click)="proceed()">Select seats</button>
       </div>
     </aside>
   </section>

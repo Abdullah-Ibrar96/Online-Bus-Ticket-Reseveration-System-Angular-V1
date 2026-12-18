@@ -1,10 +1,12 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { AuthService } from './auth.service';
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Booking, BookingPassenger, FareBreakdown, JourneyDetails } from '../models/module3.models';
 
 @Injectable({ providedIn: 'root' })
 export class BookingService {
-  private readonly auth = inject(AuthService);
+  private readonly http = inject(HttpClient);
   readonly bookings = signal<Booking[]>([]);
   readonly draftJourney = signal<JourneyDetails | null>(null);
   readonly draftPassengers = signal<BookingPassenger[]>([]);
@@ -15,40 +17,39 @@ export class BookingService {
     this.draftPassengers.set(passengers);
   }
 
-  createBooking(
+  async createBooking(
     journey: JourneyDetails,
     passengers: BookingPassenger[],
     fareBreakdown: FareBreakdown,
-  ): Booking | null {
-    const selectedSeats = passengers.map((passenger) => passenger.seatNumber);
-    if (passengers.length !== selectedSeats.length || selectedSeats.length === 0) return null;
-    if (new Set(selectedSeats).size !== selectedSeats.length) return null;
+  ): Promise<Booking | null> {
+    void fareBreakdown;
+    try {
+      const booking = await firstValueFrom(this.http.post<Booking>(
+        `${environment.apiBaseUrl}/bookings`,
+        {
+          busId: journey.busId,
+          startingLocation: journey.startingLocation,
+          destinationLocation: journey.destinationLocation,
+          travelDate: journey.travelDate,
+          seatNumbers: passengers.map((passenger) => passenger.seatNumber),
+          passengers,
+        },
+      ));
+      this.bookings.update((items) => [...items.filter((item) => item.id !== booking.id), booking]);
+      this.lastBooking.set(booking);
+      this.draftJourney.set(null);
+      this.draftPassengers.set([]);
+      return booking;
+    } catch {
+      return null;
+    }
+  }
 
-    const alreadyBooked = this.bookings().some((booking) =>
-      booking.status === 'Confirmed' &&
-      booking.busId === journey.busId &&
-      booking.selectedSeats.some((seat) => selectedSeats.includes(seat)),
-    );
-    if (alreadyBooked) return null;
-
-    const booking: Booking = {
-      id: Math.max(0, ...this.bookings().map((item) => item.id)) + 1,
-      bookingReference: `SRC-${new Date().getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`,
-      busId: journey.busId,
-      journey,
-      passengers,
-      selectedSeats,
-      fareBreakdown,
-      totalAmount: fareBreakdown.grandTotal,
-      status: 'Confirmed',
-      createdDate: new Date().toISOString(),
-      employeeId: this.auth.currentUser()?.id ?? 'employee',
-    };
-    this.bookings.update((items) => [...items, booking]);
-    this.lastBooking.set(booking);
-    this.draftJourney.set(null);
-    this.draftPassengers.set([]);
-    return booking;
+  loadById(id: number): void {
+    this.http.get<Booking>(`${environment.apiBaseUrl}/bookings/${id}`).subscribe((booking) => {
+      this.bookings.update((items) => [...items.filter((item) => item.id !== id), booking]);
+      this.lastBooking.set(booking);
+    });
   }
 
   getById(id: number): Booking | undefined {
@@ -56,20 +57,24 @@ export class BookingService {
   }
 
   getByReference(reference: string): Booking | undefined {
-    const normalized = reference.trim().toLowerCase();
     return this.bookings().find((booking) =>
-      booking.bookingReference.toLowerCase() === normalized,
+      booking.bookingReference.toLowerCase() === reference.trim().toLowerCase(),
     );
   }
 
-  markCancelled(id: number): Booking | null {
-    const booking = this.getById(id);
-    if (!booking || booking.status !== 'Confirmed') return null;
-    const cancelled = { ...booking, status: 'Cancelled' as const };
-    this.bookings.update((items) =>
-      items.map((item) => item.id === id ? cancelled : item),
-    );
-    this.lastBooking.set(cancelled);
-    return cancelled;
+  async findByReference(reference: string): Promise<Booking | null> {
+    try {
+      const booking = await firstValueFrom(this.http.get<Booking>(
+        `${environment.apiBaseUrl}/bookings/reference/${encodeURIComponent(reference.trim())}`,
+      ));
+      this.bookings.update((items) => [...items.filter((item) => item.id !== booking.id), booking]);
+      return booking;
+    } catch {
+      return null;
+    }
+  }
+
+  markCancelled(id: number): void {
+    this.loadById(id);
   }
 }

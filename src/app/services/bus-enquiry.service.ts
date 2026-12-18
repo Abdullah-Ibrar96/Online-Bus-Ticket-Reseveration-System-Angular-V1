@@ -1,4 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Bus } from '../models/module2.models';
 import { BusSearchResult, EnquiryRequest } from '../models/module3.models';
 import { BusService } from './bus.service';
@@ -11,31 +14,14 @@ export class BusEnquiryService {
   private readonly pricing = inject(PricingService);
   private readonly seats = inject(SeatSelectionService);
 
-  search(request: EnquiryRequest): BusSearchResult[] {
-    const start = request.startingLocation.trim().toLowerCase();
-    const destination = request.destinationLocation.trim().toLowerCase();
+  private readonly http = inject(HttpClient);
 
-    return this.buses.buses()
-      .filter((bus) => this.routeSupportsJourney(bus, start, destination))
-      .map((bus) => {
-        const distance = this.calculateJourneyDistance(bus, request.startingLocation, request.destinationLocation);
-        const price = this.pricing.findApplicablePrice(
-          bus.busType,
-          request.startingLocation,
-          request.destinationLocation,
-        );
-        return {
-          bus,
-          journeyDistance: distance,
-          baseFare: price?.baseFare ?? null,
-          availableSeats: this.seats.availableSeatCount(bus),
-          arrivalTime: bus.arrivalTime,
-        };
-      })
-      .filter((result) =>
-        (!request.departureTime ||
-          result.bus.departureTime >= request.departureTime),
-      );
+  async search(request: EnquiryRequest): Promise<BusSearchResult[]> {
+    const response = await firstValueFrom(this.http.post<BusSearchResult[] | { items: BusSearchResult[] }>(
+      `${environment.apiBaseUrl}/enquiries/search`,
+      request,
+    ));
+    return Array.isArray(response) ? response : response.items ?? [];
   }
 
   routeSupportsJourney(bus: Bus, start: string, destination: string): boolean {

@@ -16,6 +16,9 @@ export class AdminDashboardPage {
   protected readonly statistics = this.dashboardData.adminStatistics;
   protected readonly bookings = this.dashboardData.recentBookings;
   protected readonly buses = this.dashboardData.busAvailability;
+  constructor() {
+    this.dashboardData.loadAdmin();
+  }
   protected readonly today = new Intl.DateTimeFormat('en', {
     weekday: 'long',
     month: 'long',

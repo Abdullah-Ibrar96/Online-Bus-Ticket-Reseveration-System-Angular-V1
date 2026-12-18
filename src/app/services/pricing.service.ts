@@ -1,27 +1,39 @@
-import { Injectable, signal } from '@angular/core';
-import { MOCK_PRICES } from '../data/mock-module2-data';
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { FarePreview, Price } from '../models/module2.models';
 
 @Injectable({ providedIn: 'root' })
 export class PricingService {
-  readonly prices = signal<Price[]>(MOCK_PRICES.map((price) => structuredClone(price)));
+  private readonly http = inject(HttpClient);
+  readonly prices = signal<Price[]>([]);
+
+  loadAll(): void {
+    this.http.get<Price[] | { items: Price[] }>(`${environment.apiBaseUrl}/prices`).subscribe((response) => {
+      this.prices.set(Array.isArray(response) ? response : response.items ?? []);
+    });
+  }
 
   getById(id: number): Price | undefined {
     return this.prices().find((price) => price.id === id);
   }
 
-  create(price: Omit<Price, 'id'>): Price {
-    const created = { ...price, id: Math.max(0, ...this.prices().map((item) => item.id)) + 1 };
-    this.prices.update((items) => [...items, created]);
-    return created;
+  create(price: Omit<Price, 'id'>): void {
+    this.http.post<Price>(`${environment.apiBaseUrl}/prices`, price).subscribe((created) => {
+      this.prices.update((items) => [...items, created]);
+    });
   }
 
   update(id: number, changes: Omit<Price, 'id'>): void {
-    this.prices.update((items) => items.map((item) => item.id === id ? { ...changes, id } : item));
+    this.http.put<Price>(`${environment.apiBaseUrl}/prices/${id}`, changes).subscribe((updated) => {
+      this.prices.update((items) => items.map((item) => item.id === id ? updated : item));
+    });
   }
 
   delete(id: number): void {
-    this.prices.update((items) => items.filter((item) => item.id !== id));
+    this.http.delete<void>(`${environment.apiBaseUrl}/prices/${id}`).subscribe(() => {
+      this.prices.update((items) => items.filter((item) => item.id !== id));
+    });
   }
 
   findApplicablePrice(
@@ -42,7 +54,6 @@ export class PricingService {
   calculateFare(baseFare: number, taxPercentage: number, additionalCharges: number, age: number): FarePreview {
     let discountPercentage = 0;
     let ageCategory = 'Above 12 to 50 years';
-
     if (age <= 5) {
       discountPercentage = 100;
       ageCategory = 'Up to 5 years';
@@ -53,11 +64,9 @@ export class PricingService {
       discountPercentage = 30;
       ageCategory = 'Above 50 years';
     }
-
     const baseAfterDiscount = baseFare - (baseFare * discountPercentage / 100);
     const taxableAmount = baseAfterDiscount + additionalCharges;
     const taxAmount = taxableAmount * taxPercentage / 100;
-
     return {
       baseFare,
       ageCategory,
