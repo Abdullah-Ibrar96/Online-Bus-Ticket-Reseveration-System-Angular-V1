@@ -76,18 +76,6 @@
         <p class="form-note"><i class="bi bi-shield-lock" aria-hidden="true"></i> Secure access for authorized staff</p>
       </form>
 
-      <div class="demo-access">
-        <div class="demo-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Demo access</div>
-        <div class="demo-accounts">
-          @for (account of demoAccounts; track account.username) {
-            <div class="demo-account">
-              <span>{{ account.label }}</span>
-              <code>{{ account.username }} / {{ account.password }}</code>
-            </div>
-          }
-        </div>
-        <small>Frontend-only demonstration credentials</small>
-      </div>
 
       <footer class="login-footer">© 2026 SRC Travel Agencies <span>·</span> Internal portal</footer>
     </div>
@@ -99,16 +87,6 @@
       <div class="visual-label"><span></span> TRAVEL OPERATIONS</div>
       <h2>Every journey<br />starts with<br /><em>great service.</em></h2>
       <p>A simpler way to keep your routes, team, and travel plans moving together.</p>
-      <div class="route-card">
-        <div class="route-topline"><span>POPULAR ROUTE</span><i class="bi bi-three-dots" aria-hidden="true"></i></div>
-        <div class="route-points">
-          <div class="route-point"><span class="route-marker origin"></span><span><small>FROM</small><strong>Colombo Fort</strong></span></div>
-          <div class="route-connector"></div>
-          <div class="route-point"><span class="route-marker destination"></span><span><small>TO</small><strong>Kandy Central</strong></span></div>
-          <i class="bi bi-bus-front route-bus" aria-hidden="true"></i>
-        </div>
-        <div class="route-footer"><span><i class="bi bi-clock" aria-hidden="true"></i> 3h 25m</span><span>Daily departures</span></div>
-      </div>
     </div>
     <div class="visual-footer"><span>Reliable journeys. Thoughtful service.</span><span>SRI LANKA</span></div>
   </aside>

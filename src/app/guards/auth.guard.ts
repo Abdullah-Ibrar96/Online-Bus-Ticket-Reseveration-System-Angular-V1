@@ -7,10 +7,10 @@ function dashboardFor(role: UserRole): string {
   return role === 'admin' ? '/admin/dashboard' : '/employee/dashboard';
 }
 
-export const roleGuard: CanActivateFn = (route) => {
+export const roleGuard: CanActivateFn = async (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const user = auth.currentUser();
+  const user = auth.currentUser() ?? await auth.loadCurrentUser();
   const expectedRole = route.data['role'] as UserRole | undefined;
 
   if (!user) {
@@ -24,7 +24,8 @@ export const roleGuard: CanActivateFn = (route) => {
   return true;
 };
 
-export const unauthenticatedGuard: CanActivateFn = () => {
-  const user = inject(AuthService).currentUser();
+export const unauthenticatedGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const user = auth.currentUser() ?? await auth.loadCurrentUser();
   return user ? inject(Router).parseUrl(dashboardFor(user.role)) : true;
 };

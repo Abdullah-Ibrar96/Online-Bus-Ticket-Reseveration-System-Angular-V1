@@ -8,12 +8,6 @@ export interface User {
   title: string;
 }
 
-export interface DemoAccount {
-  username: string;
-  password: string;
-  label: string;
-  role: UserRole;
-}
 
 export interface DashboardStatistics {
   label: string;

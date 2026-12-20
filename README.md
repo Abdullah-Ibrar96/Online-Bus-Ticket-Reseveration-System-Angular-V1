@@ -1,34 +1,48 @@
-# SRC Travel Agencies — Module 1
+# SRC Travel Agencies Angular Frontend
 
-Standalone Angular 22 frontend for the SRC Travel Agencies operations portal. Module 1 includes mock sign-in, role-protected dashboards, reusable dashboard UI, and clearly marked links to future modules. It does not connect to a server or implement booking/management workflows.
+Angular 22 standalone frontend for the SRC Travel Agencies bus reservation operations portal.
 
-## Run locally
+## API Integration
 
-Use Node.js `22.22.3+` (22.x), `24.15.0+` (24.x), or `26+`, as required by Angular 22.
+The application uses ASP.NET Core Web API endpoints configured in:
 
-```powershell
-npm install
-npm start
+- `src/environments/environment.ts` for development
+- `src/environments/environment.production.ts` for production
+
+Set `apiBaseUrl` to the API origin. Development defaults to `https://localhost:7001/api`.
+
+Production builds use a relative `/api` base URL.
+
+## Required API Areas
+
+- Authentication and password management
+- Admin bus management
+- Employee management
+- Pricing management
+- Dashboard data
+- Bus enquiry and seat availability
+- Booking and passenger management
+- Tickets and printable ticket data
+- Booking search
+- Cancellation preview and confirmation
+
+## Running Locally
+
+```bash
+npm.cmd install
+npm.cmd start
 ```
 
-Open the local URL printed by Angular CLI (usually `http://localhost:4200`).
-Run `npm run build` for a production build and `npm test` for the auth/route-guard tests.
+The Angular application requires a running ASP.NET Core API that:
 
-## Demo accounts
+- Uses HTTPS with CORS configured for the Angular origin.
+- Implements server-side authorization and role checks.
+- Recalculates fares, validates seats, and creates bookings atomically.
+- Uses the database as the source of truth.
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Admin | `admin` | `Admin@123` |
-| Employee | `employee` | `Travel@123` |
+## Testing
 
-Authentication is simulated in `AuthService` with in-memory state. These demo credentials and role checks are for frontend demonstration only; they are not production authentication.
-
-## Main implementation areas
-
-- `src/app/pages/login` — reactive login form and demo credential display
-- `src/app/guards` — frontend role and signed-out route guards
-- `src/app/shared` — portal shell, navigation, profile menu, page header, stats, and booking/status UI
-- `src/app/pages/admin-dashboard` and `src/app/pages/employee-dashboard` — role-specific mock dashboards
-- `src/app/data` and `src/app/services` — mock accounts/dashboard data and frontend services
-
-Bootstrap 5.3 and Bootstrap Icons are included as npm dependencies; app-specific styling is in SCSS.
+```bash
+npm.cmd test -- --watch=false
+npm.cmd run build
+```

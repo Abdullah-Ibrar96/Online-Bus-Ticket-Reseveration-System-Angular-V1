@@ -54,20 +54,16 @@ export class ChangePasswordPage {
       return;
     }
     const value = this.form.getRawValue();
-    if (!this.auth.validatePassword(value.currentPassword)) {
-      this.errorMessage.set('The current password is incorrect.');
-      return;
-    }
     if (value.currentPassword === value.newPassword) {
       this.errorMessage.set('The new password must be different from the current password.');
       return;
     }
-    if (!this.auth.updatePassword(value.currentPassword, value.newPassword)) {
-      this.errorMessage.set('The password could not be updated.');
-      return;
-    }
-    this.form.reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    this.notifications.show('Your mock password was updated successfully.');
+    void this.auth.updatePassword(value.currentPassword, value.newPassword).then(() => {
+      this.form.reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      this.notifications.show('Your password was updated successfully.');
+    }).catch(() => {
+      this.errorMessage.set('The current password is incorrect or the password could not be updated.');
+    });
   }
 
   cancel(): void {

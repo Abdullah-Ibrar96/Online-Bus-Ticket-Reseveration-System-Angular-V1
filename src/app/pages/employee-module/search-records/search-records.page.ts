@@ -60,8 +60,8 @@ export class SearchRecordsPage {
     return this.sortedResults().slice(start, start + this.pageSize);
   });
 
-  search(): void {
-    this.results.set(this.searchService.search(this.form.getRawValue()));
+  async search(): Promise<void> {
+    this.results.set(await this.searchService.search(this.form.getRawValue()));
     this.searched.set(true);
     this.page.set(1);
   }

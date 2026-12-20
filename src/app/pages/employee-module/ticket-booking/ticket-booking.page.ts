@@ -70,6 +70,9 @@ export class TicketBookingPage {
     this.availableSeats = this.bus ? this.seats.availableSeatCount(this.bus) : 0;
     this.seats.setSelectedSeats([]);
     this.setPassengerCount(Number(this.route.snapshot.queryParamMap.get('passengers')) || 1);
+    if (this.bus) {
+      void this.refreshLayout();
+    }
   }
 
   get passengers(): FormArray {
@@ -112,8 +115,14 @@ export class TicketBookingPage {
     });
   }
 
-  refreshLayout(): void {
-    if (this.bus) this.layout.set(this.seats.createLayout(this.bus));
+  async refreshLayout(): Promise<void> {
+    if (!this.bus) return;
+    const apiSeats = await this.seats.loadLayout(this.bus.id);
+    if (apiSeats.length) {
+      this.layout.set(apiSeats);
+    } else {
+      this.layout.set(this.seats.createLayout(this.bus));
+    }
   }
 
   proceedToPassengers(): void {
@@ -180,7 +189,7 @@ export class TicketBookingPage {
     });
   }
 
-  confirmBooking(): void {
+  async confirmBooking(): Promise<void> {
     if (!this.bus || !this.journey()) return;
     if (this.bus.status !== 'Active') return;
     if (!this.seats.isSelectionValid(this.bus, this.passengerCount())) return;
@@ -191,7 +200,7 @@ export class TicketBookingPage {
     if (!breakdown) return;
     if (!window.confirm('Confirm this booking and mark the selected seats as booked?')) return;
 
-    const booking = this.bookings.createBooking(this.journey()!, breakdown.passengers, breakdown);
+    const booking = await this.bookings.createBooking(this.journey()!, breakdown.passengers, breakdown);
     if (!booking) return;
     void this.router.navigate(['/employee/booking/confirmation', booking.id]);
   }

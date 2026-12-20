@@ -156,7 +156,7 @@
   <div class="modal-backdrop" (click)="pendingDelete.set(null)">
     <div class="modal-panel" (click)="$event.stopPropagation()">
       <div class="modal-header"><h2>Confirm Delete</h2><button class="icon-btn" (click)="pendingDelete.set(null)"><i class="bi bi-x-lg"></i></button></div>
-      <div class="modal-body"><p>Delete <strong>{{ bus.busNumber }}</strong> (code {{ bus.identificationCode }})? This mock record will be removed.</p></div>
+      <div class="modal-body"><p>Delete <strong>{{ bus.busNumber }}</strong> (code {{ bus.identificationCode }})?</p></div>
       <div class="modal-footer"><button class="secondary-btn" (click)="pendingDelete.set(null)">Cancel</button><button class="danger-btn" (click)="confirmDelete()">Confirm Delete</button></div>
     </div>
   </div>

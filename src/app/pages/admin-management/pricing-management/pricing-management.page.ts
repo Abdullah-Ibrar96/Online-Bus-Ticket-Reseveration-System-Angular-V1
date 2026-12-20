@@ -82,6 +82,7 @@ export class PricingManagementPage {
   );
 
   constructor() {
+    this.pricingService.loadAll();
     const segments = this.route.snapshot.url.map((segment) => segment.path);
     this.editingId = this.route.snapshot.paramMap.get('id')
       ? Number(this.route.snapshot.paramMap.get('id'))

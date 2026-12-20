@@ -40,12 +40,12 @@ export class TicketCancellationPage {
     }
   }
 
-  search(): void {
+  async search(): Promise<void> {
     this.form.markAllAsTouched();
     this.error.set('');
     this.cancellation.set(null);
     if (this.form.invalid) return;
-    const found = this.bookings.getByReference(this.form.controls.reference.value);
+    const found = await this.bookings.findByReference(this.form.controls.reference.value);
     if (!found) {
       this.booking.set(null);
       this.refund.set(null);
@@ -56,14 +56,14 @@ export class TicketCancellationPage {
     this.calculateRefund();
   }
 
-  calculateRefund(): void {
+  async calculateRefund(): Promise<void> {
     const found = this.booking();
     if (!found) return;
     if (found.status !== 'Confirmed') {
       this.refund.set(null);
       return;
     }
-    this.refund.set(this.refunds.calculate(found.totalAmount, found.journey.travelDate));
+    this.refund.set(await this.refunds.calculate(found.id));
   }
 
   openConfirmation(): void {
@@ -71,10 +71,10 @@ export class TicketCancellationPage {
     this.modalOpen.set(true);
   }
 
-  confirmCancellation(): void {
+  async confirmCancellation(): Promise<void> {
     const found = this.booking();
     if (!found) return;
-    const record = this.cancellations.cancel(found.id);
+    const record = await this.cancellations.cancel(found.id);
     this.modalOpen.set(false);
     if (!record) {
       this.error.set('The booking could not be cancelled. It may already be cancelled or the refund date is invalid.');

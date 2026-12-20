@@ -1,4 +1,7 @@
 import { Injectable, signal, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Bus } from '../models/module2.models';
 import { Seat } from '../models/module3.models';
 import { BookingService } from './booking.service';
@@ -6,7 +9,19 @@ import { BookingService } from './booking.service';
 @Injectable({ providedIn: 'root' })
 export class SeatSelectionService {
   private readonly bookingService = inject(BookingService);
+  private readonly http = inject(HttpClient);
   readonly selectedSeatNumbers = signal<string[]>([]);
+
+  async loadLayout(busId: number): Promise<Seat[]> {
+    try {
+      const response = await firstValueFrom(this.http.get<{ seats: Seat[] }>(
+        `${environment.apiBaseUrl}/buses/${busId}/seats`,
+      ));
+      return response.seats ?? [];
+    } catch {
+      return [];
+    }
+  }
 
   createLayout(bus: Bus): Seat[] {
     const seats: Seat[] = [];

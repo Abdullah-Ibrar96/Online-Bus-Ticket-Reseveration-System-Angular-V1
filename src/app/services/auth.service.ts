@@ -1,46 +1,51 @@
-import { Injectable, signal } from '@angular/core';
-import { MOCK_USERS } from '../data/mock-users';
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { User } from '../models/app.models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   readonly currentUser = signal<User | null>(null);
-  private readonly passwords = new Map(
-    MOCK_USERS.map((account) => [account.username.toLowerCase(), account.password]),
-  );
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiBaseUrl}/auth`;
 
   async login(username: string, password: string): Promise<User | null> {
-    await new Promise<void>((resolve) => setTimeout(resolve, 650));
-
-    const account = MOCK_USERS.find(
-      (candidate) =>
-        candidate.username.toLowerCase() === username.trim().toLowerCase() &&
-        this.passwords.get(candidate.username.toLowerCase()) === password,
-    );
-
-    if (!account) {
+    try {
+      const response = await firstValueFrom(this.http.post<{ user: User }>(
+        `${this.baseUrl}/login`,
+        { username: username.trim(), password },
+      ));
+      this.currentUser.set(response.user);
+      return response.user;
+    } catch {
       return null;
     }
-
-    this.currentUser.set(account.user);
-    return account.user;
   }
 
-  logout(): void {
-    this.currentUser.set(null);
+  async logout(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post(`${this.baseUrl}/logout`, {}));
+    } finally {
+      this.currentUser.set(null);
+    }
   }
 
-  validatePassword(password: string): boolean {
-    const user = this.currentUser();
-    return !!user && this.passwords.get(user.username.toLowerCase()) === password;
+  async loadCurrentUser(): Promise<User | null> {
+    try {
+      const user = await firstValueFrom(this.http.get<User>(`${this.baseUrl}/me`));
+      this.currentUser.set(user);
+      return user;
+    } catch {
+      this.currentUser.set(null);
+      return null;
+    }
   }
 
-  updatePassword(currentPassword: string, newPassword: string): boolean {
-    const user = this.currentUser();
-    if (!user) return false;
-    const username = user.username.toLowerCase();
-    if (this.passwords.get(username) !== currentPassword || currentPassword === newPassword) return false;
-    this.passwords.set(username, newPassword);
-    return true;
+  async updatePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await firstValueFrom(this.http.put(`${this.baseUrl}/change-password`, {
+      currentPassword,
+      newPassword,
+    }));
   }
 }

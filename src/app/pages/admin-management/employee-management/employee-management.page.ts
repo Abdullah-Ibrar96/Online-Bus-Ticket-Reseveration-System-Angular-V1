@@ -85,6 +85,7 @@ export class EmployeeManagementPage {
   );
 
   constructor() {
+    this.employeeService.loadAll();
     const segments = this.route.snapshot.url.map((segment) => segment.path);
     this.editingId = this.route.snapshot.paramMap.get('id')
       ? Number(this.route.snapshot.paramMap.get('id'))
@@ -94,8 +95,6 @@ export class EmployeeManagementPage {
       : 'list';
 
     if (this.mode === 'create') {
-      this.form.controls.identificationCode.setValue(this.employeeService.generateCode());
-      this.form.controls.identificationCode.disable();
       this.form.controls.password.setValidators([
         Validators.required,
         Validators.minLength(8),
@@ -130,7 +129,7 @@ export class EmployeeManagementPage {
   }
 
   resetForm(): void {
-    const code = this.mode === 'create' ? this.employeeService.generateCode() : '';
+    const code = '';
     this.form.reset({
       name: '', age: 18, gender: 'Male', qualification: '', location: '',
       contactNumber: '', email: '', residentialAddress: '',
@@ -156,7 +155,7 @@ export class EmployeeManagementPage {
       ? this.employeeService.getById(this.editingId)!
       : undefined;
     const employee: EmployeeAccount = {
-      employeeId: base?.employeeId ?? Math.max(0, ...this.employeeService.employees().map((item) => item.employeeId)) + 1,
+      employeeId: base?.employeeId ?? 0,
       identificationCode: base?.identificationCode ?? value.identificationCode,
       name: value.name.trim(),
       age: value.age,

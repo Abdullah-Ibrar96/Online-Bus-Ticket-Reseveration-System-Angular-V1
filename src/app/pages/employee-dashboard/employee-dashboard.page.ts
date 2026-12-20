@@ -14,7 +14,10 @@ import { StatCardComponent } from '../../shared/stat-card/stat-card.component';
 export class EmployeeDashboardPage {
   private readonly dashboardData = inject(DashboardDataService);
   protected readonly statistics = this.dashboardData.employeeStatistics;
-  protected readonly bookings = this.dashboardData.recentBookings.slice(0, 3);
+  protected readonly bookings = this.dashboardData.recentBookings;
+  constructor() {
+    this.dashboardData.loadEmployee();
+  }
   protected readonly today = new Intl.DateTimeFormat('en', {
     weekday: 'long',
     month: 'long',

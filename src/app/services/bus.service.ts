@@ -1,26 +1,50 @@
-import { Injectable, signal } from '@angular/core';
-import { MOCK_BUSES } from '../data/mock-module2-data';
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 import { Bus } from '../models/module2.models';
 
 @Injectable({ providedIn: 'root' })
 export class BusService {
-  readonly buses = signal<Bus[]>(MOCK_BUSES.map((bus) => structuredClone(bus)));
+  private readonly http = inject(HttpClient);
+  readonly buses = signal<Bus[]>([]);
+
+  loadAll(): void {
+    this.http.get<Bus[] | { items: Bus[] }>(`${environment.apiBaseUrl}/buses`).subscribe((response) => {
+      this.buses.set(Array.isArray(response) ? response : response.items ?? []);
+    });
+  }
 
   getById(id: number): Bus | undefined {
     return this.buses().find((bus) => bus.id === id);
   }
 
-  create(bus: Omit<Bus, 'id'>): Bus {
-    const created = { ...bus, id: Math.max(0, ...this.buses().map((item) => item.id)) + 1 };
-    this.buses.update((items) => [...items, created]);
+  loadById(id: number): void {
+    this.http.get<Bus>(`${environment.apiBaseUrl}/buses/${id}`).subscribe((bus) => {
+      this.buses.update((items) => {
+        const exists = items.some((item) => item.id === bus.id);
+        return exists ? items.map((item) => item.id === bus.id ? bus : item) : [...items, bus];
+      });
+    });
+  }
+
+  create(bus: Omit<Bus, 'id'>): Bus | undefined {
+    let created: Bus | undefined;
+    this.http.post<Bus>(`${environment.apiBaseUrl}/buses`, bus).subscribe((response) => {
+      created = response;
+      this.buses.update((items) => [...items, response]);
+    });
     return created;
   }
 
   update(id: number, changes: Omit<Bus, 'id'>): void {
-    this.buses.update((items) => items.map((item) => item.id === id ? { ...changes, id } : item));
+    this.http.put<Bus>(`${environment.apiBaseUrl}/buses/${id}`, changes).subscribe((bus) => {
+      this.buses.update((items) => items.map((item) => item.id === id ? bus : item));
+    });
   }
 
   delete(id: number): void {
-    this.buses.update((items) => items.filter((item) => item.id !== id));
+    this.http.delete<void>(`${environment.apiBaseUrl}/buses/${id}`).subscribe(() => {
+      this.buses.update((items) => items.filter((item) => item.id !== id));
+    });
   }
 }

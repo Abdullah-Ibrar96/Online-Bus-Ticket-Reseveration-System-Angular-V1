@@ -1,6 +1,6 @@
-<app-page-header title="Booking Confirmation" subtitle="The mock reservation was confirmed successfully" />
+<app-page-header title="Booking Confirmation" subtitle="The reservation was confirmed successfully" />
 
-@if (booking; as confirmed) {
+@if (booking(); as confirmed) {
   <section class="confirmation-layout">
     <article class="content-card confirmation-card">
       <div class="success-mark"><i class="bi bi-check-lg"></i></div>
