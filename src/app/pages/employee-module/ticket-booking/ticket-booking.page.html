@@ -1,6 +1,6 @@
 <app-page-header title="Ticket Booking" subtitle="Select seats, add passengers and confirm the reservation" />
 
-@if (bus; as selected) {
+@if (bus(); as selected) {
   <div class="booking-steps">
     <span [class.active]="step() === 'seats'">1. Seats</span>
     <span [class.active]="step() === 'passengers'">2. Passengers</span>

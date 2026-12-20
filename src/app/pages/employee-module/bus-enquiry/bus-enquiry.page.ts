@@ -110,6 +110,7 @@ export class BusEnquiryPage {
         start: value.startingLocation,
         destination: value.destinationLocation,
         date: value.travelDate,
+        scheduleId: result.scheduleId,
       },
     });
   }
@@ -119,6 +120,7 @@ export class BusEnquiryPage {
     void this.router.navigate(['/employee/booking'], {
       queryParams: {
         busId: result.bus.id,
+        scheduleId: result.scheduleId,
         start: value.startingLocation,
         destination: value.destinationLocation,
         date: value.travelDate,

@@ -1,27 +1,38 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Bus } from '../models/module2.models';
 import { BusSearchResult, EnquiryRequest } from '../models/module3.models';
+import { ApiEnquiryResult, mapEnquiry } from './api-map';
 import { BusService } from './bus.service';
-import { PricingService } from './pricing.service';
-import { SeatSelectionService } from './seat-selection.service';
 
 @Injectable({ providedIn: 'root' })
 export class BusEnquiryService {
   private readonly buses = inject(BusService);
-  private readonly pricing = inject(PricingService);
-  private readonly seats = inject(SeatSelectionService);
-
   private readonly http = inject(HttpClient);
 
   async search(request: EnquiryRequest): Promise<BusSearchResult[]> {
-    const response = await firstValueFrom(this.http.post<BusSearchResult[] | { items: BusSearchResult[] }>(
-      `${environment.apiBaseUrl}/enquiries/search`,
-      request,
-    ));
-    return Array.isArray(response) ? response : response.items ?? [];
+    try {
+      const response = await firstValueFrom(this.http.post<ApiEnquiryResult[]>(
+        `${environment.apiBaseUrl}/enquiries/search`,
+        {
+          startingLocation: request.startingLocation,
+          destinationLocation: request.destinationLocation,
+          travelDate: request.travelDate,
+          ...(request.departureTime
+            ? { departureTime: request.departureTime.length === 5 ? `${request.departureTime}:00` : request.departureTime }
+            : {}),
+        },
+      ));
+      return response.map((item) => {
+        const result = mapEnquiry(item);
+        this.buses.upsert(result.bus);
+        return result;
+      });
+    } catch {
+      return [];
+    }
   }
 
   routeSupportsJourney(bus: Bus, start: string, destination: string): boolean {

@@ -3,10 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Booking, BookingPassenger, FareBreakdown, JourneyDetails } from '../models/module3.models';
+import { ApiBooking, ApiTicket, mapBooking, mapTicket } from './api-map';
+import { BusService } from './bus.service';
 
 @Injectable({ providedIn: 'root' })
 export class BookingService {
   private readonly http = inject(HttpClient);
+  private readonly buses = inject(BusService);
+  private readonly baseUrl = `${environment.apiBaseUrl}/bookings`;
   readonly bookings = signal<Booking[]>([]);
   readonly draftJourney = signal<JourneyDetails | null>(null);
   readonly draftPassengers = signal<BookingPassenger[]>([]);
@@ -23,19 +27,22 @@ export class BookingService {
     fareBreakdown: FareBreakdown,
   ): Promise<Booking | null> {
     void fareBreakdown;
+    if (!journey.scheduleId) return null;
+    const contact = passengers.find((passenger) => passenger.contactNumber.trim())?.contactNumber.trim() ?? '';
     try {
-      const booking = await firstValueFrom(this.http.post<Booking>(
-        `${environment.apiBaseUrl}/bookings`,
-        {
-          busId: journey.busId,
-          startingLocation: journey.startingLocation,
-          destinationLocation: journey.destinationLocation,
-          travelDate: journey.travelDate,
-          seatNumbers: passengers.map((passenger) => passenger.seatNumber),
-          passengers,
-        },
-      ));
-      this.bookings.update((items) => [...items.filter((item) => item.id !== booking.id), booking]);
+      const api = await firstValueFrom(this.http.post<ApiBooking>(this.baseUrl, {
+        busScheduleId: journey.scheduleId,
+        startingLocation: journey.startingLocation,
+        destinationLocation: journey.destinationLocation,
+        passengers: passengers.map((passenger) => ({
+          passengerName: passenger.name,
+          age: passenger.age,
+          seatNumber: passenger.seatNumber,
+          contactNumber: passenger.contactNumber.trim() || contact,
+          email: passenger.email.trim() ? passenger.email.trim() : null,
+        })),
+      }));
+      const booking = await this.remember(api, journey);
       this.lastBooking.set(booking);
       this.draftJourney.set(null);
       this.draftPassengers.set([]);
@@ -45,14 +52,30 @@ export class BookingService {
     }
   }
 
-  loadById(id: number): void {
-    this.http.get<Booking>(`${environment.apiBaseUrl}/bookings/${id}`).subscribe((booking) => {
-      this.bookings.update((items) => [...items.filter((item) => item.id !== id), booking]);
-      this.lastBooking.set(booking);
-    });
+  async fetchById(id: string): Promise<Booking | null> {
+    try {
+      return await this.remember(await firstValueFrom(this.http.get<ApiBooking>(`${this.baseUrl}/${id}`)));
+    } catch {
+      return null;
+    }
   }
 
-  getById(id: number): Booking | undefined {
+  async fetchTicket(id: string): Promise<Booking | null> {
+    try {
+      const booking = mapTicket(await firstValueFrom(this.http.get<ApiTicket>(`${environment.apiBaseUrl}/tickets/${id}`)));
+      this.bookings.update((items) => [...items.filter((item) => item.id !== booking.id), booking]);
+      this.lastBooking.set(booking);
+      return booking;
+    } catch {
+      return null;
+    }
+  }
+
+  loadById(id: string): void {
+    void this.fetchById(id);
+  }
+
+  getById(id: string): Booking | undefined {
     return this.bookings().find((booking) => booking.id === id);
   }
 
@@ -64,17 +87,28 @@ export class BookingService {
 
   async findByReference(reference: string): Promise<Booking | null> {
     try {
-      const booking = await firstValueFrom(this.http.get<Booking>(
-        `${environment.apiBaseUrl}/bookings/reference/${encodeURIComponent(reference.trim())}`,
-      ));
-      this.bookings.update((items) => [...items.filter((item) => item.id !== booking.id), booking]);
-      return booking;
+      return await this.remember(await firstValueFrom(this.http.get<ApiBooking>(
+        `${this.baseUrl}/reference/${encodeURIComponent(reference.trim())}`,
+      )));
     } catch {
       return null;
     }
   }
 
-  markCancelled(id: number): void {
+  markCancelled(id: string): void {
     this.loadById(id);
+  }
+
+  private async remember(api: ApiBooking, journey?: JourneyDetails): Promise<Booking> {
+    let bus = this.buses.getById(api.busId) ?? null;
+    if (!bus) bus = await this.buses.fetchById(api.busId);
+    const booking = mapBooking({
+      ...api,
+      busNumber: api.busNumber || journey?.busNumber,
+      busType: api.busType || journey?.busType,
+    }, bus);
+    this.bookings.update((items) => [...items.filter((item) => item.id !== booking.id), booking]);
+    this.lastBooking.set(booking);
+    return booking;
   }
 }

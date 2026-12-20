@@ -1,9 +1,10 @@
 import { Injectable, signal, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Bus } from '../models/module2.models';
 import { Seat } from '../models/module3.models';
+import { ApiSeatAvailability, mapSeats } from './api-map';
 import { BookingService } from './booking.service';
 
 @Injectable({ providedIn: 'root' })
@@ -11,13 +12,18 @@ export class SeatSelectionService {
   private readonly bookingService = inject(BookingService);
   private readonly http = inject(HttpClient);
   readonly selectedSeatNumbers = signal<string[]>([]);
+  readonly scheduleId = signal<string | null>(null);
 
-  async loadLayout(busId: number): Promise<Seat[]> {
+  async loadLayout(busId: string, travelDate?: string): Promise<Seat[]> {
     try {
-      const response = await firstValueFrom(this.http.get<{ seats: Seat[] }>(
+      let params = new HttpParams();
+      if (travelDate) params = params.set('travelDate', travelDate);
+      const response = await firstValueFrom(this.http.get<ApiSeatAvailability>(
         `${environment.apiBaseUrl}/buses/${busId}/seats`,
+        { params },
       ));
-      return response.seats ?? [];
+      if (response.scheduleId) this.scheduleId.set(response.scheduleId);
+      return mapSeats(response, this.selectedSeatNumbers());
     } catch {
       return [];
     }
@@ -28,7 +34,7 @@ export class SeatSelectionService {
     let seatNumber = 1;
     for (let row = 1; seatNumber <= bus.totalSeats; row++) {
       for (let column = 1; column <= 4 && seatNumber <= bus.totalSeats; column++) {
-        const number = String(seatNumber++);
+        const number = String(seatNumber++).padStart(2, '0');
         seats.push({
           seatNumber: number,
           status: this.isBooked(bus.id, number)
@@ -59,7 +65,7 @@ export class SeatSelectionService {
     }
   }
 
-  isBooked(busId: number, seatNumber: string): boolean {
+  isBooked(busId: string, seatNumber: string): boolean {
     return this.bookingService.bookings()
       .some((booking) =>
         booking.status === 'Confirmed' &&

@@ -8,7 +8,7 @@ export interface BusStop {
 }
 
 export interface Bus {
-  id: number;
+  id: string;
   busNumber: string;
   identificationCode: string;
   name: string;
@@ -25,7 +25,7 @@ export interface Bus {
 }
 
 export interface EmployeeAccount {
-  employeeId: number;
+  employeeId: string;
   identificationCode: string;
   name: string;
   age: number;
@@ -42,7 +42,8 @@ export interface EmployeeAccount {
 }
 
 export interface Price {
-  id: number;
+  id: string;
+  effectiveFrom?: string;
   startingLocation: string;
   destinationLocation: string;
   distance: number;

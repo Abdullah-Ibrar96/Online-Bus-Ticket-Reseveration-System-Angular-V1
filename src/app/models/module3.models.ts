@@ -9,6 +9,7 @@ export interface EnquiryRequest {
 
 export interface BusSearchResult {
   bus: Bus;
+  scheduleId: string;
   journeyDistance: number;
   baseFare: number | null;
   availableSeats: number;
@@ -16,7 +17,8 @@ export interface BusSearchResult {
 }
 
 export interface JourneyDetails {
-  busId: number;
+  busId: string;
+  scheduleId?: string;
   busNumber: string;
   busType: BusType;
   startingLocation: string;
@@ -35,7 +37,7 @@ export interface Seat {
 }
 
 export interface SeatSelection {
-  busId: number;
+  busId: string;
   seatNumbers: string[];
 }
 
@@ -61,9 +63,10 @@ export interface FareBreakdown {
 }
 
 export interface Booking {
-  id: number;
+  id: string;
   bookingReference: string;
-  busId: number;
+  busId: string;
+  identificationCode?: string;
   journey: JourneyDetails;
   passengers: BookingPassenger[];
   selectedSeats: string[];
@@ -82,13 +85,13 @@ export interface BookingSummary {
 export interface TicketDetails {
   booking: Booking;
   bookingReference: string;
-  ticketId: number;
+  ticketId: string;
 }
 
 export interface CancellationRecord {
-  id: number;
+  id: string;
   cancellationReference: string;
-  bookingId: number;
+  bookingId: string;
   bookingReference: string;
   customerName: string;
   cancellationDate: string;

@@ -33,7 +33,7 @@ export class PricingManagementPage {
   readonly pendingDelete = signal<Price | null>(null);
   readonly previewAge = signal(30);
   readonly mode: 'list' | 'create' | 'edit';
-  readonly editingId: number | null;
+  readonly editingId: string | null;
 
   readonly form = this.fb.nonNullable.group({
     startingLocation: ['', Validators.required],
@@ -82,30 +82,29 @@ export class PricingManagementPage {
   );
 
   constructor() {
-    this.pricingService.loadAll();
     const segments = this.route.snapshot.url.map((segment) => segment.path);
-    this.editingId = this.route.snapshot.paramMap.get('id')
-      ? Number(this.route.snapshot.paramMap.get('id'))
-      : null;
+    this.editingId = this.route.snapshot.paramMap.get('id');
     this.mode = segments.includes('create') ? 'create'
       : segments.includes('edit') ? 'edit'
       : 'list';
 
-    if (this.mode === 'edit' && this.editingId !== null) {
-      const price = this.pricingService.getById(this.editingId);
-      if (price) {
-        this.form.patchValue({
-          startingLocation: price.startingLocation,
-          destinationLocation: price.destinationLocation,
-          distance: price.distance,
-          busType: price.busType,
-          baseFare: price.baseFare,
-          taxPercentage: price.taxPercentage,
-          additionalCharges: price.additionalCharges,
-          status: price.status,
-        });
-      } else void this.router.navigate(['/admin/pricing']);
-    }
+    void this.pricingService.loadAll().then(() => {
+      if (this.mode === 'edit' && this.editingId) {
+        const price = this.pricingService.getById(this.editingId);
+        if (price) {
+          this.form.patchValue({
+            startingLocation: price.startingLocation,
+            destinationLocation: price.destinationLocation,
+            distance: price.distance,
+            busType: price.busType,
+            baseFare: price.baseFare,
+            taxPercentage: price.taxPercentage,
+            additionalCharges: price.additionalCharges,
+            status: price.status,
+          });
+        } else void this.router.navigate(['/admin/pricing']);
+      }
+    });
     this.form.valueChanges.subscribe(() => this.refreshFarePreview());
     this.refreshFarePreview();
   }

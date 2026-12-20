@@ -34,7 +34,7 @@ export class BusManagementPage {
   readonly pendingDelete = signal<Bus | null>(null);
 
   readonly mode: 'list' | 'create' | 'edit';
-  readonly editingId: number | null;
+  readonly editingId: string | null;
 
   readonly form = this.fb.nonNullable.group({
     busNumber: ['', Validators.required],
@@ -86,20 +86,19 @@ export class BusManagementPage {
   );
 
   constructor() {
-    this.busService.loadAll();
     const segments = this.route.snapshot.url.map((segment) => segment.path);
-    this.editingId = this.route.snapshot.paramMap.get('id')
-      ? Number(this.route.snapshot.paramMap.get('id'))
-      : null;
+    this.editingId = this.route.snapshot.paramMap.get('id');
     this.mode = segments.includes('create') ? 'create' : segments.includes('edit') ? 'edit' : 'list';
 
-    if (this.mode === 'edit' && this.editingId !== null) {
-      const bus = this.busService.getById(this.editingId);
-      if (bus) this.loadBus(bus);
-      else void this.router.navigate(['/admin/buses']);
-    } else if (this.mode === 'create') {
-      this.addStop();
-    }
+    void this.busService.loadAll().then(() => {
+      if (this.mode === 'edit' && this.editingId) {
+        const bus = this.busService.getById(this.editingId);
+        if (bus) this.loadBus(bus);
+        else void this.router.navigate(['/admin/buses']);
+      } else if (this.mode === 'create') {
+        this.addStop();
+      }
+    });
   }
 
   get stops(): FormArray {

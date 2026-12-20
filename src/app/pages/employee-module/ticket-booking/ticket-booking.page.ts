@@ -33,46 +33,58 @@ export class TicketBookingPage {
   readonly passengerCount = signal(1);
   readonly selectedSeats = this.seats.selectedSeatNumbers;
   readonly fareBreakdown = signal<FareBreakdown | null>(null);
-  readonly bus: Bus | undefined;
+  readonly bus = signal<Bus | undefined>(undefined);
   readonly start: string;
   readonly destination: string;
   readonly date: string;
-  readonly journeyDistance: number;
+  journeyDistance = 0;
   readonly layout = signal<Seat[]>([]);
-  readonly availableSeats: number;
+  availableSeats = 0;
 
   readonly passengerForm = this.fb.nonNullable.group({
     passengers: this.fb.array([]),
   });
 
   readonly journey = computed<JourneyDetails | null>(() => {
-    if (!this.bus) return null;
+    const bus = this.bus();
+    if (!bus) return null;
     return {
-      busId: this.bus.id,
-      busNumber: this.bus.busNumber,
-      busType: this.bus.busType,
+      busId: bus.id,
+      busNumber: bus.busNumber,
+      busType: bus.busType,
       startingLocation: this.start,
       destinationLocation: this.destination,
       travelDate: this.date,
-      departureTime: this.bus.departureTime,
-      arrivalTime: this.bus.arrivalTime,
+      departureTime: bus.departureTime,
+      arrivalTime: bus.arrivalTime,
       journeyDistance: this.journeyDistance,
     };
   });
 
   constructor() {
-    const busId = Number(this.route.snapshot.queryParamMap.get('busId'));
-    this.bus = this.busService.getById(busId);
-    this.start = this.route.snapshot.queryParamMap.get('start') ?? this.bus?.startingLocation ?? '';
-    this.destination = this.route.snapshot.queryParamMap.get('destination') ?? this.bus?.destinationLocation ?? '';
+    const busId = this.route.snapshot.queryParamMap.get('busId') ?? '';
+    const scheduleId = this.route.snapshot.queryParamMap.get('scheduleId');
+    if (scheduleId) this.seats.scheduleId.set(scheduleId);
+    const cached = this.busService.getById(busId);
+    this.start = this.route.snapshot.queryParamMap.get('start') ?? cached?.startingLocation ?? '';
+    this.destination = this.route.snapshot.queryParamMap.get('destination') ?? cached?.destinationLocation ?? '';
     this.date = this.route.snapshot.queryParamMap.get('date') ?? new Date().toISOString().slice(0, 10);
-    this.journeyDistance = this.bus ? this.enquiry.calculateJourneyDistance(this.bus, this.start, this.destination) : 0;
-    this.availableSeats = this.bus ? this.seats.availableSeatCount(this.bus) : 0;
+    this.useBus(cached);
+    void this.pricing.loadAll();
     this.seats.setSelectedSeats([]);
     this.setPassengerCount(Number(this.route.snapshot.queryParamMap.get('passengers')) || 1);
-    if (this.bus) {
-      void this.refreshLayout();
+    if (!cached && busId) {
+      void this.busService.fetchById(busId).then((bus) => {
+        if (bus) this.useBus(bus);
+      });
     }
+  }
+
+  private useBus(bus: Bus | undefined): void {
+    this.bus.set(bus);
+    this.journeyDistance = bus ? this.enquiry.calculateJourneyDistance(bus, this.start, this.destination) : 0;
+    this.availableSeats = bus ? this.seats.availableSeatCount(bus) : 0;
+    if (bus) void this.refreshLayout();
   }
 
   get passengers(): FormArray {
@@ -107,8 +119,9 @@ export class TicketBookingPage {
   }
 
   toggleSeat(seatNumber: string): void {
-    if (!this.bus) return;
-    this.seats.toggleSeat(this.bus, seatNumber, this.passengerCount());
+    const bus = this.bus();
+    if (!bus) return;
+    this.seats.toggleSeat(bus, seatNumber, this.passengerCount());
     this.refreshLayout();
     this.selectedSeats().forEach((seat, index) => {
       this.passengers.at(index)?.get('seatNumber')?.setValue(seat);
@@ -116,18 +129,20 @@ export class TicketBookingPage {
   }
 
   async refreshLayout(): Promise<void> {
-    if (!this.bus) return;
-    const apiSeats = await this.seats.loadLayout(this.bus.id);
+    const bus = this.bus();
+    if (!bus) return;
+    const apiSeats = await this.seats.loadLayout(bus.id, this.date);
     if (apiSeats.length) {
       this.layout.set(apiSeats);
     } else {
-      this.layout.set(this.seats.createLayout(this.bus));
+      this.layout.set(this.seats.createLayout(bus));
     }
   }
 
   proceedToPassengers(): void {
-    if (!this.bus) return;
-    if (!this.seats.isSelectionValid(this.bus, this.passengerCount())) {
+    const bus = this.bus();
+    if (!bus) return;
+    if (!this.seats.isSelectionValid(bus, this.passengerCount())) {
       return;
     }
     this.syncPassengerControls();
@@ -151,8 +166,12 @@ export class TicketBookingPage {
   }
 
   updateFareBreakdown(): void {
-    if (!this.bus) return;
-    const price = this.pricing.findApplicablePrice(this.bus.busType, this.start, this.destination);
+    const bus = this.bus();
+    if (!bus) {
+      this.fareBreakdown.set(null);
+      return;
+    }
+    const price = this.pricing.findApplicablePrice(bus.busType, this.start, this.destination);
     if (!price) {
       this.fareBreakdown.set(null);
       return;
@@ -190,9 +209,11 @@ export class TicketBookingPage {
   }
 
   async confirmBooking(): Promise<void> {
-    if (!this.bus || !this.journey()) return;
-    if (this.bus.status !== 'Active') return;
-    if (!this.seats.isSelectionValid(this.bus, this.passengerCount())) return;
+    const bus = this.bus();
+    const journey = this.journey();
+    if (!bus || !journey) return;
+    if (bus.status !== 'Active') return;
+    if (!this.seats.isSelectionValid(bus, this.passengerCount())) return;
     this.passengerForm.markAllAsTouched();
     if (this.passengerForm.invalid) return;
     this.updateFareBreakdown();
@@ -200,7 +221,9 @@ export class TicketBookingPage {
     if (!breakdown) return;
     if (!window.confirm('Confirm this booking and mark the selected seats as booked?')) return;
 
-    const booking = await this.bookings.createBooking(this.journey()!, breakdown.passengers, breakdown);
+    const scheduleId = this.seats.scheduleId();
+    if (!scheduleId) return;
+    const booking = await this.bookings.createBooking({ ...journey, scheduleId }, breakdown.passengers, breakdown);
     if (!booking) return;
     void this.router.navigate(['/employee/booking/confirmation', booking.id]);
   }

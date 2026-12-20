@@ -31,7 +31,7 @@ export class EmployeeManagementPage {
   readonly selectedEmployee = signal<EmployeeAccount | null>(null);
   readonly pendingStatus = signal<EmployeeAccount | null>(null);
   readonly mode: 'list' | 'create' | 'edit';
-  readonly editingId: number | null;
+  readonly editingId: string | null;
 
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -85,11 +85,8 @@ export class EmployeeManagementPage {
   );
 
   constructor() {
-    this.employeeService.loadAll();
     const segments = this.route.snapshot.url.map((segment) => segment.path);
-    this.editingId = this.route.snapshot.paramMap.get('id')
-      ? Number(this.route.snapshot.paramMap.get('id'))
-      : null;
+    this.editingId = this.route.snapshot.paramMap.get('id');
     this.mode = segments.includes('create') ? 'create'
       : segments.includes('edit') ? 'edit'
       : 'list';
@@ -105,27 +102,29 @@ export class EmployeeManagementPage {
       this.form.controls.confirmPassword.updateValueAndValidity();
     }
 
-    if (this.mode === 'edit' && this.editingId !== null) {
-      const employee = this.employeeService.getById(this.editingId);
-      if (employee) {
-        this.form.patchValue({
-          name: employee.name,
-          age: employee.age,
-          gender: employee.gender,
-          qualification: employee.qualification,
-          location: employee.location,
-          contactNumber: employee.contactNumber,
-          email: employee.email,
-          residentialAddress: employee.residentialAddress,
-          identificationCode: employee.identificationCode,
-          username: employee.username,
-          status: employee.status,
-        });
-        this.form.controls.identificationCode.disable();
-        this.form.controls.password.disable();
-        this.form.controls.confirmPassword.disable();
-      } else void this.router.navigate(['/admin/employees']);
-    }
+    void this.employeeService.loadAll().then(() => {
+      if (this.mode === 'edit' && this.editingId) {
+        const employee = this.employeeService.getById(this.editingId);
+        if (employee) {
+          this.form.patchValue({
+            name: employee.name,
+            age: employee.age,
+            gender: employee.gender,
+            qualification: employee.qualification,
+            location: employee.location,
+            contactNumber: employee.contactNumber,
+            email: employee.email,
+            residentialAddress: employee.residentialAddress,
+            identificationCode: employee.identificationCode,
+            username: employee.username,
+            status: employee.status,
+          });
+          this.form.controls.identificationCode.disable();
+          this.form.controls.password.disable();
+          this.form.controls.confirmPassword.disable();
+        } else void this.router.navigate(['/admin/employees']);
+      }
+    });
   }
 
   resetForm(): void {
@@ -155,7 +154,7 @@ export class EmployeeManagementPage {
       ? this.employeeService.getById(this.editingId)!
       : undefined;
     const employee: EmployeeAccount = {
-      employeeId: base?.employeeId ?? 0,
+      employeeId: base?.employeeId ?? '',
       identificationCode: base?.identificationCode ?? value.identificationCode,
       name: value.name.trim(),
       age: value.age,

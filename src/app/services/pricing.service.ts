@@ -1,43 +1,56 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { FarePreview, Price } from '../models/module2.models';
+import { BusType, FarePreview, Price } from '../models/module2.models';
+import { ApiPrice, apiStatus, mapPrice, toPriceRequest } from './api-map';
 
 @Injectable({ providedIn: 'root' })
 export class PricingService {
   private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiBaseUrl}/prices`;
   readonly prices = signal<Price[]>([]);
 
-  loadAll(): void {
-    this.http.get<Price[] | { items: Price[] }>(`${environment.apiBaseUrl}/prices`).subscribe((response) => {
-      this.prices.set(Array.isArray(response) ? response : response.items ?? []);
-    });
+  loadAll(): Promise<void> {
+    return firstValueFrom(this.http.get<ApiPrice[]>(this.baseUrl))
+      .then((response) => this.prices.set(response.map(mapPrice)))
+      .catch(() => this.prices.set([]));
   }
 
-  getById(id: number): Price | undefined {
+  getById(id: string): Price | undefined {
     return this.prices().find((price) => price.id === id);
   }
 
   create(price: Omit<Price, 'id'>): void {
-    this.http.post<Price>(`${environment.apiBaseUrl}/prices`, price).subscribe((created) => {
-      this.prices.update((items) => [...items, created]);
+    this.http.post<ApiPrice>(this.baseUrl, toPriceRequest(price)).subscribe((response) => {
+      const created = mapPrice(response);
+      const apply = (saved: Price) => this.prices.update((items) => [...items, saved]);
+      if (price.status === 'Inactive') {
+        this.http.patch<ApiPrice>(`${this.baseUrl}/${created.id}/status`, { status: 'inactive' }).subscribe((updated) => apply(mapPrice(updated)));
+      } else {
+        apply(created);
+      }
     });
   }
 
-  update(id: number, changes: Omit<Price, 'id'>): void {
-    this.http.put<Price>(`${environment.apiBaseUrl}/prices/${id}`, changes).subscribe((updated) => {
-      this.prices.update((items) => items.map((item) => item.id === id ? updated : item));
+  update(id: string, changes: Omit<Price, 'id'>): void {
+    const current = this.getById(id);
+    this.http.put<ApiPrice>(`${this.baseUrl}/${id}`, toPriceRequest(changes, current?.effectiveFrom)).subscribe(() => {
+      this.http.patch<ApiPrice>(`${this.baseUrl}/${id}/status`, { status: apiStatus(changes.status) }).subscribe((updated) => {
+        const price = mapPrice(updated);
+        this.prices.update((items) => items.map((item) => item.id === id ? price : item));
+      });
     });
   }
 
-  delete(id: number): void {
-    this.http.delete<void>(`${environment.apiBaseUrl}/prices/${id}`).subscribe(() => {
+  delete(id: string): void {
+    this.http.delete<void>(`${this.baseUrl}/${id}`).subscribe(() => {
       this.prices.update((items) => items.filter((item) => item.id !== id));
     });
   }
 
   findApplicablePrice(
-    busType: import('../models/module2.models').BusType,
+    busType: BusType,
     startingLocation: string,
     destinationLocation: string,
   ): Price | undefined {

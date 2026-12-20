@@ -1,8 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { Bus } from '../../../models/module2.models';
 import { BusService } from '../../../services/bus.service';
 import { PricingService } from '../../../services/pricing.service';
@@ -21,34 +19,29 @@ export class BusDetailsPage {
   private readonly busService = inject(BusService);
   private readonly pricing = inject(PricingService);
   private readonly seats = inject(SeatSelectionService);
-  private readonly http = inject(HttpClient);
+  private readonly scheduleId: string | null;
 
   readonly bus = signal<Bus | undefined>(undefined);
   readonly start: string;
   readonly destination: string;
   readonly date: string;
   readonly availableSeats = signal(0);
-  readonly applicablePrice = this.pricing.findApplicablePrice(
-    'Express',
-    '',
-    '',
-  );
 
   constructor() {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.http.get<Bus>(`${environment.apiBaseUrl}/buses/${id}`).subscribe({
-      next: (bus) => {
-        this.bus.set(bus);
-        this.availableSeats.set(this.seats.availableSeatCount(bus));
-      },
-      error: () => this.bus.set(undefined),
-    });
+    const id = this.route.snapshot.paramMap.get('id') ?? '';
+    this.scheduleId = this.route.snapshot.queryParamMap.get('scheduleId');
     const immediate = this.busService.getById(id);
     if (immediate) this.bus.set(immediate);
     this.start = this.route.snapshot.queryParamMap.get('start') ?? immediate?.startingLocation ?? '';
     this.destination = this.route.snapshot.queryParamMap.get('destination') ?? immediate?.destinationLocation ?? '';
     this.date = this.route.snapshot.queryParamMap.get('date') ?? new Date().toISOString().slice(0, 10);
     this.availableSeats.set(immediate ? this.seats.availableSeatCount(immediate) : 0);
+    void this.pricing.loadAll();
+    void this.busService.fetchById(id).then((bus) => {
+      if (!bus) return;
+      this.bus.set(bus);
+      this.availableSeats.set(this.seats.availableSeatCount(bus));
+    });
   }
 
   get price() {
@@ -64,6 +57,7 @@ export class BusDetailsPage {
     void this.router.navigate(['/employee/booking'], {
       queryParams: {
         busId: bus.id,
+        scheduleId: this.scheduleId,
         start: this.start,
         destination: this.destination,
         date: this.date,

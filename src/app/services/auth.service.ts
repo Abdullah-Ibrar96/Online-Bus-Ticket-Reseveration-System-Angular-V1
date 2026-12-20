@@ -3,21 +3,31 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { User } from '../models/app.models';
+import { ApiUser, mapUser } from './api-map';
+import { TokenStore } from './token-store';
+
+interface LoginResponse {
+  accessToken?: string;
+  user: ApiUser;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   readonly currentUser = signal<User | null>(null);
   private readonly http = inject(HttpClient);
+  private readonly tokens = inject(TokenStore);
   private readonly baseUrl = `${environment.apiBaseUrl}/auth`;
 
   async login(username: string, password: string): Promise<User | null> {
     try {
-      const response = await firstValueFrom(this.http.post<{ user: User }>(
+      const response = await firstValueFrom(this.http.post<LoginResponse>(
         `${this.baseUrl}/login`,
         { username: username.trim(), password },
       ));
-      this.currentUser.set(response.user);
-      return response.user;
+      if (response.accessToken) this.tokens.set(response.accessToken);
+      const user = mapUser(response.user);
+      this.currentUser.set(user);
+      return user;
     } catch {
       return null;
     }
@@ -27,16 +37,25 @@ export class AuthService {
     try {
       await firstValueFrom(this.http.post(`${this.baseUrl}/logout`, {}));
     } finally {
+      this.tokens.clear();
       this.currentUser.set(null);
     }
   }
 
   async loadCurrentUser(): Promise<User | null> {
     try {
-      const user = await firstValueFrom(this.http.get<User>(`${this.baseUrl}/me`));
+      if (!this.tokens.accessToken()) {
+        const refreshed = await this.refresh();
+        if (!refreshed) {
+          this.currentUser.set(null);
+          return null;
+        }
+      }
+      const user = mapUser(await firstValueFrom(this.http.get<ApiUser>(`${this.baseUrl}/me`)));
       this.currentUser.set(user);
       return user;
     } catch {
+      this.tokens.clear();
       this.currentUser.set(null);
       return null;
     }
@@ -47,5 +66,16 @@ export class AuthService {
       currentPassword,
       newPassword,
     }));
+  }
+
+  private async refresh(): Promise<boolean> {
+    try {
+      const response = await firstValueFrom(this.http.post<{ accessToken: string }>(`${this.baseUrl}/refresh`, {}));
+      if (!response.accessToken) return false;
+      this.tokens.set(response.accessToken);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
