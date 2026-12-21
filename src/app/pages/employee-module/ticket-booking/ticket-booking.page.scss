@@ -17,12 +17,16 @@
 .seat.column-gap { margin-left: 1.25rem; }
 .seat.selected { border-color: #147c78; background: #147c78; color: #fff; }
 .seat.booked { border-color: #e1e5e9; background: #dfe4e8; color: #98a3af; cursor: not-allowed; }
+.seat.unavailable { border-color: #f0d7b6; background: #fff3e4; color: #a76b25; cursor: not-allowed; }
+.seat-message { margin: .75rem 0 0; color: #64758a; text-align: center; font-size: .75rem; }
+.seat-message.seat-error { display: flex; justify-content: center; align-items: center; gap: .75rem; padding: .65rem; border-radius: .55rem; background: #fff5f3; color: #bd514b; }
 .seat-legend { display: flex; justify-content: center; gap: 1.25rem; margin-top: 1rem; color: #64758a; font-size: .72rem; }
 .seat-legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .seat-legend i { width: .75rem; height: .75rem; border-radius: .25rem; }
 .seat-legend .available { background: #edf7f5; border: 1px solid #b9d8d4; }
 .seat-legend .selected { background: #147c78; }
 .seat-legend .booked { background: #dfe4e8; }
+.seat-legend .unavailable { background: #fff3e4; border: 1px solid #f0d7b6; }
 .booking-summary h2, .passenger-heading h2, .review-card h2, .payment-card h2 { margin: 0; color: #20334d; font-size: 1rem; }
 .booking-summary p { color: #64758a; }
 .booking-summary dl, .payment-card dl { margin: 1rem 0; }

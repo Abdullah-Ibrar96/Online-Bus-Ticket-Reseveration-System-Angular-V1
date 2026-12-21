@@ -20,6 +20,8 @@
 .fare-panel { margin-top: 1rem; padding: .9rem; border-radius: .55rem; background: #f7faf9; }
 .fare-panel strong { display: block; margin-top: .25rem; color: #20334d; font-size: 1.15rem; }
 .fare-panel p { margin: .35rem 0 0; color: #bd514b; font-size: .72rem; }
+.seat-message { margin: .75rem 0 0; color: #64758a; text-align: center; font-size: .75rem; }
+.seat-message.seat-error { display: flex; justify-content: center; align-items: center; gap: .75rem; padding: .65rem; border-radius: .55rem; background: #fff5f3; color: #bd514b; }
 .detail-actions { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1.25rem; }
 .primary-btn, .secondary-btn { min-height: 2.55rem; border-radius: .55rem; font-weight: 700; padding: .55rem .9rem; text-decoration: none; }
 .primary-btn { border: 1px solid #147c78; background: #147c78; color: #fff; }

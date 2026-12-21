@@ -14,10 +14,19 @@
           <div><small>Passenger count</small><strong>{{ passengerCount() }}</strong></div>
           <label>
             Passengers
-            <input type="number" min="1" [max]="availableSeats" [value]="passengerCount()" (change)="setPassengerCount(+$any($event.target).value)" />
+            <input type="number" min="1" [max]="availableSeats" [value]="passengerCount()" [disabled]="layoutLoading() || !!layoutError()" (change)="setPassengerCount(+$any($event.target).value)" />
           </label>
         </div>
         <div class="bus-front"><i class="bi bi-person-badge"></i> Driver / Front entrance</div>
+        @if (layoutLoading()) {
+          <p class="seat-message" role="status">Loading seat availability…</p>
+        }
+        @if (layoutError()) {
+          <div class="seat-message seat-error" role="alert">
+            <span>{{ layoutError() }}</span>
+            <button class="secondary-btn" type="button" (click)="refreshLayout()">Retry</button>
+          </div>
+        }
         <div class="seat-grid">
           @for (seat of layout(); track seat.seatNumber) {
             <button
@@ -25,8 +34,11 @@
               class="seat"
               [class.selected]="seat.status === 'Selected'"
               [class.booked]="seat.status === 'Booked'"
+              [class.unavailable]="seat.status === 'Unavailable'"
               [class.column-gap]="seat.column === 3"
-              [disabled]="seat.status === 'Booked' || seat.status === 'Unavailable'"
+              [attr.aria-label]="'Seat ' + seat.seatNumber + ', ' + seat.status"
+              [attr.aria-pressed]="seat.status === 'Selected'"
+              [disabled]="layoutLoading() || !!layoutError() || seat.status === 'Booked' || seat.status === 'Unavailable'"
               (click)="toggleSeat(seat.seatNumber)"
             >{{ seat.seatNumber }}</button>
           }
@@ -35,6 +47,7 @@
           <span><i class="available"></i>Available</span>
           <span><i class="selected"></i>Selected</span>
           <span><i class="booked"></i>Booked</span>
+          <span><i class="unavailable"></i>Unavailable</span>
         </div>
       </article>
 
@@ -54,7 +67,7 @@
         }
         <div class="detail-actions">
           <a class="secondary-btn" [routerLink]="['/employee/buses', selected.id]">Back</a>
-          <button class="primary-btn" type="button" [disabled]="selectedSeats().length !== passengerCount()" (click)="proceedToPassengers()">Passenger details</button>
+          <button class="primary-btn" type="button" [disabled]="layoutLoading() || !!layoutError() || selectedSeats().length !== passengerCount()" (click)="proceedToPassengers()">Passenger details</button>
         </div>
       </aside>
     </section>

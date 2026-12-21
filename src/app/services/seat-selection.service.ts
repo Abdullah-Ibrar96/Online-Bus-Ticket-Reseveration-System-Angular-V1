@@ -5,14 +5,13 @@ import { environment } from '../../environments/environment';
 import { Bus } from '../models/module2.models';
 import { Seat } from '../models/module3.models';
 import { ApiSeatAvailability, mapSeats } from './api-map';
-import { BookingService } from './booking.service';
 
 @Injectable({ providedIn: 'root' })
 export class SeatSelectionService {
-  private readonly bookingService = inject(BookingService);
   private readonly http = inject(HttpClient);
   readonly selectedSeatNumbers = signal<string[]>([]);
   readonly scheduleId = signal<string | null>(null);
+  readonly availableSeatNumbers = signal<string[]>([]);
 
   async loadLayout(busId: string, travelDate?: string): Promise<Seat[]> {
     try {
@@ -23,9 +22,15 @@ export class SeatSelectionService {
         { params },
       ));
       if (response.scheduleId) this.scheduleId.set(response.scheduleId);
-      return mapSeats(response, this.selectedSeatNumbers());
+      const seats = mapSeats(response, this.selectedSeatNumbers());
+      this.availableSeatNumbers.set(
+        seats.filter((seat) => seat.status === 'Available' || seat.status === 'Selected')
+          .map((seat) => seat.seatNumber),
+      );
+      return seats;
     } catch {
-      return [];
+      this.availableSeatNumbers.set([]);
+      throw new Error('Unable to load seat availability.');
     }
   }
 
@@ -37,11 +42,7 @@ export class SeatSelectionService {
         const number = String(seatNumber++).padStart(2, '0');
         seats.push({
           seatNumber: number,
-          status: this.isBooked(bus.id, number)
-            ? 'Booked'
-            : this.selectedSeatNumbers().includes(number)
-              ? 'Selected'
-              : 'Available',
+          status: 'Available',
           row,
           column,
         });
@@ -54,8 +55,8 @@ export class SeatSelectionService {
     this.selectedSeatNumbers.set([...new Set(seats)]);
   }
 
-  toggleSeat(bus: Bus, seatNumber: string, passengerCount: number): void {
-    if (this.isBooked(bus.id, seatNumber)) return;
+  toggleSeat(seatNumber: string, passengerCount: number): void {
+    if (!this.availableSeatNumbers().includes(seatNumber)) return;
     if (this.selectedSeatNumbers().includes(seatNumber)) {
       this.selectedSeatNumbers.update((items) => items.filter((item) => item !== seatNumber));
       return;
@@ -65,29 +66,12 @@ export class SeatSelectionService {
     }
   }
 
-  isBooked(busId: string, seatNumber: string): boolean {
-    return this.bookingService.bookings()
-      .some((booking) =>
-        booking.status === 'Confirmed' &&
-        booking.busId === busId &&
-        booking.selectedSeats.includes(seatNumber),
-      );
-  }
-
-  availableSeatCount(bus: Bus): number {
-    const booked = new Set(
-      this.bookingService.bookings()
-        .filter((booking) => booking.status === 'Confirmed' && booking.busId === bus.id)
-        .flatMap((booking) => booking.selectedSeats),
-    );
-    return Math.max(0, bus.totalSeats - booked.size);
-  }
-
   isSelectionValid(bus: Bus, passengerCount: number): boolean {
     const selected = this.selectedSeatNumbers();
     return bus.status === 'Active'
       && selected.length > 0
       && selected.length === passengerCount
-      && selected.every((seat) => !this.isBooked(bus.id, seat));
+      && new Set(selected).size === selected.length
+      && selected.every((seat) => this.availableSeatNumbers().includes(seat));
   }
 }

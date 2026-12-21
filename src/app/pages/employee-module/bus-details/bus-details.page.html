@@ -37,9 +37,18 @@
         <strong>{{ price ? ('Rs. ' + (price.baseFare | number:'1.0-2')) : 'Not configured' }}</strong>
         @if (!price) { <p>No matching active pricing record exists for this journey and bus type.</p> }
       </div>
+      @if (seatAvailabilityLoading()) {
+        <p class="seat-message" role="status">Loading seat availability…</p>
+      }
+      @if (seatAvailabilityError()) {
+        <div class="seat-message seat-error" role="alert">
+          <span>{{ seatAvailabilityError() }}</span>
+          <button class="secondary-btn" type="button" (click)="refreshSeatAvailability()">Retry</button>
+        </div>
+      }
       <div class="detail-actions">
         <a class="secondary-btn" routerLink="/employee/enquiry">Back to search</a>
-        <button class="primary-btn" type="button" [disabled]="selected.status !== 'Active' || availableSeats() === 0" (click)="proceed()">Select seats</button>
+        <button class="primary-btn" type="button" [disabled]="selected.status !== 'Active' || seatAvailabilityLoading() || !!seatAvailabilityError() || availableSeats() === 0" (click)="proceed()">Select seats</button>
       </div>
     </aside>
   </section>

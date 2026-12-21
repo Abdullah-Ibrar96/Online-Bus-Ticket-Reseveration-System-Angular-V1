@@ -414,9 +414,11 @@ export function mapEnquiry(result: ApiEnquiryResult): BusSearchResult {
 export function mapSeats(response: ApiSeatAvailability, selected: readonly string[]): Seat[] {
   return (response.seats ?? []).map((seat, index) => ({
     seatNumber: seat.seatNumber,
-    status: !seat.isAvailable || seat.status.toLowerCase() === 'booked'
-      ? 'Booked'
-      : selected.includes(seat.seatNumber) ? 'Selected' : 'Available',
+    status: seat.status.toLowerCase() === 'unavailable'
+      ? 'Unavailable'
+      : !seat.isAvailable || seat.status.toLowerCase() === 'booked'
+        ? 'Booked'
+        : selected.includes(seat.seatNumber) ? 'Selected' : 'Available',
     row: Math.floor(index / 4) + 1,
     column: (index % 4) + 1,
   }));

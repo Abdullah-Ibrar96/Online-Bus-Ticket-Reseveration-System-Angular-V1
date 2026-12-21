@@ -147,6 +147,15 @@
         <div class="detail-item"><label>Seats</label><strong>{{ bus.availableSeats }} available / {{ bus.totalSeats }} total</strong></div>
         <div class="detail-item"><label>Intermediate Stops</label><strong>{{ bus.intermediateStops.length ? bus.intermediateStops.map(stop => stop.stopName).join(', ') : 'None' }}</strong></div>
       </div>
+      <section class="seat-preview">
+        <div class="seat-preview-heading"><h3>Seat layout</h3><span>{{ bus.totalSeats }} seats · 2 + 2</span></div>
+        <div class="preview-front"><i class="bi bi-person-badge"></i> Driver / Front entrance</div>
+        <div class="preview-grid" aria-label="Read-only bus seat layout">
+          @for (seat of selectedBusSeatLayout(); track seat.seatNumber) {
+            <span class="preview-seat" [class.column-gap]="seat.column === 3">{{ seat.seatNumber }}</span>
+          }
+        </div>
+      </section>
       <div class="modal-footer"><button class="secondary-btn" (click)="selectedBus.set(null)">Close</button></div>
     </div>
   </div>

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Bus, BusStop, BusType } from '../../../models/module2.models';
 import { BusService } from '../../../services/bus.service';
 import { NotificationService } from '../../../services/notification.service';
+import { SeatSelectionService } from '../../../services/seat-selection.service';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 
@@ -19,6 +20,7 @@ export class BusManagementPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly busService = inject(BusService);
+  private readonly seatSelection = inject(SeatSelectionService);
   readonly notifications = inject(NotificationService);
 
   readonly busTypes: readonly BusType[] = ['Express', 'Luxury', 'Volvo A/C', 'Volvo Non-A/C'];
@@ -32,6 +34,10 @@ export class BusManagementPage {
   readonly pageSize = 8;
   readonly selectedBus = signal<Bus | null>(null);
   readonly pendingDelete = signal<Bus | null>(null);
+  readonly selectedBusSeatLayout = computed(() => {
+    const bus = this.selectedBus();
+    return bus ? this.seatSelection.createLayout(bus) : [];
+  });
 
   readonly mode: 'list' | 'create' | 'edit';
   readonly editingId: string | null;

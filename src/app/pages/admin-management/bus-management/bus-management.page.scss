@@ -1,0 +1,8 @@
+.seat-preview { margin: 0 1.25rem 1rem; padding: 1rem; border: 1px solid #edf0f3; border-radius: .65rem; background: #fbfcfd; }
+.seat-preview-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.seat-preview-heading h3 { margin: 0; color: #20334d; font-size: .9rem; font-weight: 800; }
+.seat-preview-heading span { color: #64758a; font-size: .7rem; }
+.preview-front { margin: .8rem auto .5rem; max-width: 20rem; padding: .45rem; border-radius: .45rem; background: #20334d; color: #fff; text-align: center; font-size: .68rem; }
+.preview-grid { display: grid; grid-template-columns: repeat(4, 2.4rem); justify-content: center; gap: .4rem; max-height: 14rem; overflow: auto; padding: .35rem; }
+.preview-seat { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border: 1px solid #b9d8d4; border-radius: .45rem; background: #edf7f5; color: #147c78; font-size: .65rem; font-weight: 800; }
+.preview-seat.column-gap { margin-left: .8rem; }

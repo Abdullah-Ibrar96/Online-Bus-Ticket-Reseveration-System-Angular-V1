@@ -39,6 +39,8 @@ export class TicketBookingPage {
   readonly date: string;
   journeyDistance = 0;
   readonly layout = signal<Seat[]>([]);
+  readonly layoutLoading = signal(false);
+  readonly layoutError = signal('');
   availableSeats = 0;
 
   readonly passengerForm = this.fb.nonNullable.group({
@@ -83,7 +85,7 @@ export class TicketBookingPage {
   private useBus(bus: Bus | undefined): void {
     this.bus.set(bus);
     this.journeyDistance = bus ? this.enquiry.calculateJourneyDistance(bus, this.start, this.destination) : 0;
-    this.availableSeats = bus ? this.seats.availableSeatCount(bus) : 0;
+    this.availableSeats = 0;
     if (bus) void this.refreshLayout();
   }
 
@@ -92,11 +94,16 @@ export class TicketBookingPage {
   }
 
   setPassengerCount(count: number): void {
-    const safeCount = Math.max(1, Math.min(count, this.availableSeats || count));
+    const requestedCount = Number.isFinite(count) ? Math.floor(count) : 1;
+    const safeCount = Math.max(
+      1,
+      Math.min(requestedCount, this.availableSeats > 0 ? this.availableSeats : requestedCount),
+    );
     this.passengerCount.set(safeCount);
     if (this.selectedSeats().length > safeCount) {
       this.seats.setSelectedSeats(this.selectedSeats().slice(0, safeCount));
     }
+    this.syncSeatStatuses();
     this.syncPassengerControls();
   }
 
@@ -114,35 +121,64 @@ export class TicketBookingPage {
       control.valueChanges.subscribe(() => this.updateFareBreakdown());
       this.passengers.push(control);
     }
-    this.refreshLayout();
-    this.updateFareBreakdown();
+    this.syncPassengerSeatNumbers();
   }
 
   toggleSeat(seatNumber: string): void {
     const bus = this.bus();
     if (!bus) return;
-    this.seats.toggleSeat(bus, seatNumber, this.passengerCount());
-    this.refreshLayout();
-    this.selectedSeats().forEach((seat, index) => {
-      this.passengers.at(index)?.get('seatNumber')?.setValue(seat);
+    this.seats.toggleSeat(seatNumber, this.passengerCount());
+    this.syncSeatStatuses();
+    this.syncPassengerSeatNumbers();
+  }
+
+  private syncPassengerSeatNumbers(): void {
+    this.passengers.controls.forEach((control, index) => {
+      control.get('seatNumber')?.setValue(this.selectedSeats()[index] ?? '', { emitEvent: false });
     });
+    this.updateFareBreakdown();
+  }
+
+  private syncSeatStatuses(): void {
+    const selected = new Set(this.selectedSeats());
+    this.layout.update((seats) => seats.map((seat) => {
+      if (seat.status === 'Booked' || seat.status === 'Unavailable') return seat;
+      return { ...seat, status: selected.has(seat.seatNumber) ? 'Selected' : 'Available' };
+    }));
   }
 
   async refreshLayout(): Promise<void> {
     const bus = this.bus();
     if (!bus) return;
-    const apiSeats = await this.seats.loadLayout(bus.id, this.date);
-    if (apiSeats.length) {
+    this.layoutLoading.set(true);
+    this.layoutError.set('');
+    try {
+      const apiSeats = await this.seats.loadLayout(bus.id, this.date);
+      if (!apiSeats.length) {
+        this.availableSeats = 0;
+        this.layout.set([]);
+        this.layoutError.set('No seat layout is available for this trip.');
+        return;
+      }
       this.layout.set(apiSeats);
-    } else {
-      this.layout.set(this.seats.createLayout(bus));
+      this.availableSeats = apiSeats.filter((seat) =>
+        seat.status === 'Available' || seat.status === 'Selected',
+      ).length;
+      this.setPassengerCount(this.passengerCount());
+    } catch {
+      this.availableSeats = 0;
+      this.layout.set([]);
+      this.layoutError.set('Unable to load seat availability. Please retry before booking.');
+    } finally {
+      this.layoutLoading.set(false);
     }
   }
 
   proceedToPassengers(): void {
     const bus = this.bus();
     if (!bus) return;
-    if (!this.seats.isSelectionValid(bus, this.passengerCount())) {
+    if (this.layoutLoading() || this.layoutError() ||
+      !this.seats.isSelectionValid(bus, this.passengerCount())) {
       return;
     }
     this.syncPassengerControls();
@@ -213,7 +249,8 @@ export class TicketBookingPage {
     const journey = this.journey();
     if (!bus || !journey) return;
     if (bus.status !== 'Active') return;
-    if (!this.seats.isSelectionValid(bus, this.passengerCount())) return;
+    if (this.layoutLoading() || this.layoutError() ||
+      !this.seats.isSelectionValid(bus, this.passengerCount())) return;
     this.passengerForm.markAllAsTouched();
     if (this.passengerForm.invalid) return;
     this.updateFareBreakdown();
