@@ -178,6 +178,30 @@
   font-size: 0.7rem;
 }
 
+.role-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+  color: #9aa7b3;
+  font-size: 0.68rem;
+}
+
+.role-links a {
+  padding: 0.32rem 0.48rem;
+  border-radius: 0.38rem;
+  color: #66788a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.role-links a:hover,
+.role-links a.active {
+  background: #edf5f3;
+  color: #17756f;
+}
+
 
 .login-footer {
   margin-top: auto;

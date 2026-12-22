@@ -161,7 +161,7 @@ export function mapUser(user: ApiUser): User {
     id: user.id,
     username: user.username,
     displayName: user.displayName,
-    role: user.role === 'admin' ? 'admin' : 'employee',
+    role: user.role === 'admin' ? 'admin' : user.role === 'customer' ? 'customer' : 'employee',
     title: user.title ?? '',
   };
 }

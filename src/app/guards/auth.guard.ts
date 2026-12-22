@@ -4,7 +4,7 @@ import { AuthService } from '../services/auth.service';
 import { UserRole } from '../models/app.models';
 
 function dashboardFor(role: UserRole): string {
-  return role === 'admin' ? '/admin/dashboard' : '/employee/dashboard';
+  return role === 'admin' ? '/admin/dashboard' : role === 'employee' ? '/employee/dashboard' : '/';
 }
 
 export const roleGuard: CanActivateFn = async (route) => {

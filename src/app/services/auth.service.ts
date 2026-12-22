@@ -18,16 +18,31 @@ export class AuthService {
   private readonly tokens = inject(TokenStore);
   private readonly baseUrl = `${environment.apiBaseUrl}/auth`;
 
-  async login(username: string, password: string): Promise<User | null> {
+  async login(username: string, password: string, role?: 'admin' | 'employee' | 'customer'): Promise<User | null> {
     try {
       const response = await firstValueFrom(this.http.post<LoginResponse>(
         `${this.baseUrl}/login`,
-        { username: username.trim(), password },
+        { username: username.trim(), password, role },
       ));
       if (response.accessToken) this.tokens.set(response.accessToken);
       const user = mapUser(response.user);
       this.currentUser.set(user);
       return user;
+    } catch {
+      return null;
+    }
+  }
+
+  async register(displayName: string, username: string, email: string, age: number, password: string): Promise<User | null> {
+    try {
+      const user = await firstValueFrom(this.http.post<ApiUser>(`${this.baseUrl}/register`, {
+        displayName: displayName.trim(),
+        username: username.trim(),
+        email: email.trim(),
+        age,
+        password,
+      }));
+      return mapUser(user);
     } catch {
       return null;
     }

@@ -1,0 +1,148 @@
+<main class="landing-page">
+  <nav class="top-nav" aria-label="Primary navigation">
+    <a class="brand" routerLink="/" aria-label="Travelo home">
+      <span class="brand-icon"><i class="bi bi-bus-front-fill"></i></span>
+      <span>Travelo</span>
+    </a>
+    <div class="nav-links">
+      <a href="#search">Search buses</a>
+      <a href="#discounts">Discounts</a>
+      <a routerLink="/login" [queryParams]="{role: 'employee'}">Staff login</a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="btn sign-in" routerLink="/login" [queryParams]="{role: 'customer'}">Sign in</button>
+      <button type="button" class="btn sign-up" (click)="registerOpen.set(true)">Sign up</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">YOUR JOURNEY, YOUR WAY</span>
+      <h1>Travel farther.<br /><em>Book easier.</em></h1>
+      <p>Compare trusted bus operators, discover live fares, and reserve your seat in minutes.</p>
+      <div class="trust-row">
+        <span><i class="bi bi-shield-check"></i> Secure booking</span>
+        <span><i class="bi bi-clock"></i> Live schedules</span>
+      </div>
+    </div>
+
+    <section class="search-card" id="search" aria-label="Search buses">
+      <div class="search-card-heading">
+        <span>Find your next bus</span>
+        <i class="bi bi-bus-front"></i>
+      </div>
+      <form [formGroup]="searchForm" (ngSubmit)="search()" novalidate>
+        <div class="search-grid">
+          <div class="field">
+            <label for="from">From</label>
+            <div class="input-wrap"><i class="bi bi-geo-alt"></i>
+              <input id="from" list="locations" formControlName="startingLocation" placeholder="Departure city" />
+            </div>
+          </div>
+          <button class="swap" type="button" (click)="swapLocations()" aria-label="Swap locations">
+            <i class="bi bi-arrow-left-right"></i>
+          </button>
+          <div class="field">
+            <label for="to">To</label>
+            <div class="input-wrap"><i class="bi bi-geo-alt-fill"></i>
+              <input id="to" list="locations" formControlName="destinationLocation" placeholder="Destination city" />
+            </div>
+          </div>
+          <div class="field date-field">
+            <label for="date">Travel date</label>
+            <div class="input-wrap"><i class="bi bi-calendar3"></i>
+              <input id="date" type="date" formControlName="travelDate" />
+            </div>
+          </div>
+        </div>
+        <datalist id="locations">
+          @for (location of locations(); track location.name) { <option [value]="location.name"></option> }
+        </datalist>
+        <button class="search-button" type="submit" [disabled]="searching()">
+          @if (searching()) { <span class="spinner-border spinner-border-sm"></span> Searching… }
+          @else { <i class="bi bi-search"></i> Search buses }
+        </button>
+      </form>
+    </section>
+  </section>
+
+  <section class="results-section" [class.visible]="searched()">
+    <div class="section-heading">
+      <div><span class="eyebrow">AVAILABLE JOURNEYS</span><h2>Choose your bus</h2></div>
+      @if (results().length) { <span>{{ results().length }} trip(s) found</span> }
+    </div>
+
+    @if (searching()) {
+      <div class="empty-state"><span class="spinner-border"></span><p>Checking live schedules...</p></div>
+    } @else if (!results().length) {
+      <div class="empty-state"><i class="bi bi-signpost-split"></i><h3>No buses found</h3><p>Try another route or travel date.</p></div>
+    } @else {
+      <div class="age-bar">
+        <label for="passenger-age">Passenger age</label>
+        <input id="passenger-age" type="number" min="1" max="120" [value]="passengerAge()" (input)="passengerAge.set(+$any($event.target).value)" />
+        @if (discountForAge(passengerAge()); as rule) {
+          <span><strong>{{ rule.discountPercentage }}% discount</strong> — {{ rule.description }}</span>
+        }
+      </div>
+      <div class="bus-list">
+        @for (bus of results(); track bus.scheduleId) {
+          <article class="bus-card">
+            <div class="bus-info">
+              <span class="bus-type">{{ bus.busType }}</span>
+              <h3>{{ bus.busName }}</h3>
+              <p>{{ bus.busNumber }} · {{ bus.availableSeats }} seats available</p>
+            </div>
+            <div class="route-time">
+              <div><strong>{{ formatTime(bus.departureDateTime) }}</strong><span>{{ bus.startingLocation }}</span></div>
+              <div class="route-line"><span></span><i class="bi bi-bus-front"></i><span></span></div>
+              <div><strong>{{ formatTime(bus.arrivalDateTime) }}</strong><span>{{ bus.destinationLocation }}</span></div>
+            </div>
+            <div class="fare-box">
+              <span>From</span>
+              <strong>Rs. {{ bus.totalFare | number:'1.0-2' }}</strong>
+              @if (discountForAge(passengerAge()); as rule) {
+                <small>{{ rule.discountPercentage }}% age discount may apply</small>
+              }
+            </div>
+            <button type="button" class="book-button" routerLink="/login" [queryParams]="{role: 'customer', bus: bus.busId, schedule: bus.scheduleId, date: bus.departureDateTime}">
+              View &amp; book <i class="bi bi-arrow-right"></i>
+            </button>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="discount-section" id="discounts">
+    <div>
+      <span class="eyebrow">FAIR FARES FOR EVERY AGE</span>
+      <h2>More reasons to travel</h2>
+    </div>
+    <div class="discount-grid">
+      @for (rule of discountRules(); track rule.ageCategory) {
+        <article><strong>{{ rule.discountPercentage }}%</strong><h3>{{ rule.ageCategory }}</h3><p>{{ rule.description }}</p></article>
+      }
+    </div>
+  </section>
+
+  @if (registerOpen()) {
+    <div class="modal-backdrop" role="presentation" (click)="registerOpen.set(false)">
+      <section class="register-modal" role="dialog" aria-modal="true" aria-labelledby="register-title" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="registerOpen.set(false)" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+        <span class="eyebrow">CREATE YOUR ACCOUNT</span>
+        <h2 id="register-title">Join Travelo</h2>
+        @if (registrationError()) { <div class="alert alert-danger">{{ registrationError() }}</div> }
+        <form [formGroup]="registerForm" (ngSubmit)="register()" novalidate>
+          <label>Full name<input class="form-control" formControlName="displayName" /></label>
+          <label>Username<input class="form-control" formControlName="username" /></label>
+          <label>Email<input class="form-control" type="email" formControlName="email" /></label>
+          <label>Age<input class="form-control" type="number" min="1" max="120" formControlName="age" /></label>
+          <label>Password<input class="form-control" type="password" formControlName="password" /></label>
+          <button class="register-button" type="submit" [disabled]="registering()">
+            @if (registering()) { <span class="spinner-border spinner-border-sm"></span> Creating account… } @else { Create account }
+          </button>
+        </form>
+      </section>
+    </div>
+  }
+</main>

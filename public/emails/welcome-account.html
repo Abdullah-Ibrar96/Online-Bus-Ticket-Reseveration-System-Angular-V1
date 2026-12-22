@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <title>Welcome to SRC Travel!</title>
+    <style>
+      @media only screen and (max-width: 620px) {
+        .email-shell {
+          width: 100% !important;
+        }
+
+        .email-gutter {
+          padding-right: 20px !important;
+          padding-left: 20px !important;
+        }
+
+        .account-value {
+          font-size: 14px !important;
+        }
+      }
+    </style>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #f2f5f8; font-family: Arial, Helvetica, sans-serif; color: #23344d;">
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent;">
+      Your SRC Travel account is ready. Here are your account details.
+    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f2f5f8;">
+      <tr>
+        <td align="center" style="padding: 36px 12px;">
+          <table class="email-shell" role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden;">
+            <tr>
+              <td class="email-gutter" style="padding: 26px 44px; background-color: #142a43;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td width="42" valign="middle">
+                      <div style="width: 40px; height: 40px; line-height: 40px; border-radius: 12px; background-color: #dff3ef; color: #147c78; text-align: center; font-size: 21px; font-weight: bold;">S</div>
+                    </td>
+                    <td valign="middle" style="padding-left: 12px;">
+                      <div style="color: #ffffff; font-size: 19px; line-height: 23px; font-weight: bold; letter-spacing: -0.3px;">SRC Travel</div>
+                      <div style="padding-top: 3px; color: #a9bacb; font-size: 10px; line-height: 13px; font-weight: bold; letter-spacing: 2px;">TRAVEL AGENCIES</div>
+                    </td>
+                    <td align="right" valign="middle" style="color: #9db4c5; font-size: 12px;">ACCOUNT SERVICES</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-gutter" style="padding: 42px 44px 24px;">
+                <div style="display: inline-block; padding: 7px 11px; border-radius: 20px; background-color: #e8f5f2; color: #147c78; font-size: 11px; line-height: 14px; font-weight: bold; letter-spacing: 1px;">ACCOUNT CREATED</div>
+                <h1 style="margin: 18px 0 10px; color: #142a43; font-size: 30px; line-height: 37px; letter-spacing: -0.8px;">Welcome to SRC Travel!</h1>
+                <p style="margin: 0; color: #65758a; font-size: 15px; line-height: 24px;">Hi {{userName}}, your account is ready. We’re glad to have you with us. Here are the details associated with your account.</p>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-gutter" style="padding: 8px 44px 30px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border: 1px solid #e6ebf0; border-radius: 12px; border-collapse: separate;">
+                  <tr>
+                    <td colspan="2" style="padding: 17px 20px; border-bottom: 1px solid #e6ebf0; color: #142a43; font-size: 14px; font-weight: bold;">Your account</td>
+                  </tr>
+                  <tr>
+                    <td width="38%" style="padding: 15px 20px; border-bottom: 1px solid #edf0f4; color: #8390a0; font-size: 13px;">Full name</td>
+                    <td class="account-value" style="padding: 15px 20px; border-bottom: 1px solid #edf0f4; color: #23344d; font-size: 14px; font-weight: bold;">{{userName}}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 15px 20px; border-bottom: 1px solid #edf0f4; color: #8390a0; font-size: 13px;">Email address</td>
+                    <td class="account-value" style="padding: 15px 20px; border-bottom: 1px solid #edf0f4; color: #23344d; font-size: 14px; word-break: break-word;">{{email}}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 15px 20px; border-bottom: 1px solid #edf0f4; color: #8390a0; font-size: 13px;">Account type</td>
+                    <td class="account-value" style="padding: 15px 20px; border-bottom: 1px solid #edf0f4; color: #23344d; font-size: 14px; font-weight: bold;">{{accountType}}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 15px 20px; color: #8390a0; font-size: 13px;">Account status</td>
+                    <td class="account-value" style="padding: 15px 20px; color: #147c78; font-size: 14px; font-weight: bold;">{{accountStatus}}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-gutter" style="padding: 0 44px 36px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f3f8f8; border-left: 3px solid #147c78;">
+                  <tr>
+                    <td style="padding: 18px 20px;">
+                      <div style="color: #8390a0; font-size: 11px; line-height: 15px; font-weight: bold; letter-spacing: 1px;">YOUR AGENCY</div>
+                      <div style="padding-top: 7px; color: #142a43; font-size: 17px; line-height: 23px; font-weight: bold;">{{agencyName}}</div>
+                      <div style="padding-top: 4px; color: #65758a; font-size: 14px; line-height: 21px; font-style: italic;">“{{agencyMotto}}”</div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding: 22px 24px; background-color: #f8fafb; border-top: 1px solid #edf0f4;">
+                <div style="color: #8390a0; font-size: 12px; line-height: 19px;">This is an automated account notification from SRC Travel.</div>
+                <div style="padding-top: 5px; color: #a0aab6; font-size: 11px; line-height: 17px;">© SRC Travel Agencies</div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

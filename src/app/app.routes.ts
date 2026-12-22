@@ -17,10 +17,13 @@ import { PrintTicketPage } from './pages/employee-module/print-ticket/print-tick
 import { TicketCancellationPage } from './pages/employee-module/ticket-cancellation/ticket-cancellation.page';
 import { SearchRecordsPage } from './pages/employee-module/search-records/search-records.page';
 import { ChangePasswordPage } from './pages/employee-module/change-password/change-password.page';
+import { LandingPage } from './pages/landing/landing.page';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: '', component: LandingPage, pathMatch: 'full' },
   { path: 'login', component: LoginPage, canActivate: [unauthenticatedGuard] },
+  { path: 'admin/login', component: LoginPage, canActivate: [unauthenticatedGuard], data: { role: 'admin' } },
+  { path: 'employee/login', component: LoginPage, canActivate: [unauthenticatedGuard], data: { role: 'employee' } },
   {
     path: 'admin',
     component: PortalLayout,
@@ -115,5 +118,5 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],
   },
-  { path: '**', redirectTo: 'login' },
+  { path: '**', redirectTo: '' },
 ];

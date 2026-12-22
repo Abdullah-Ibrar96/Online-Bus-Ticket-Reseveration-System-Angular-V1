@@ -4,8 +4,16 @@
       <app-brand-mark />
       <div class="login-heading">
         <span class="eyebrow">WELCOME BACK</span>
-        <h1>Sign in to your<br />travel workspace</h1>
-        <p>Manage journeys and bookings, all in one place.</p>
+        @if (role() === 'admin') {
+          <h1>Admin<br />portal sign in</h1>
+          <p>Manage buses, employees, fares, and operations.</p>
+        } @else if (role() === 'employee') {
+          <h1>Employee<br />portal sign in</h1>
+          <p>Manage enquiries, bookings, and ticket services.</p>
+        } @else {
+          <h1>Customer<br />sign in</h1>
+          <p>Sign in to search and manage your journeys.</p>
+        }
       </div>
 
       <form class="login-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -73,8 +81,15 @@
             <i class="bi bi-arrow-right" aria-hidden="true"></i>
           }
         </button>
-        <p class="form-note"><i class="bi bi-shield-lock" aria-hidden="true"></i> Secure access for authorized staff</p>
+        <p class="form-note"><i class="bi bi-shield-lock" aria-hidden="true"></i> Secure role-based account access</p>
       </form>
+
+      <nav class="role-links" aria-label="Choose login type">
+        <span>Sign in as</span>
+        <a routerLink="/login" [queryParams]="{ role: 'customer' }" [class.active]="role() === 'customer'">Customer</a>
+        <a routerLink="/login" [queryParams]="{ role: 'employee' }" [class.active]="role() === 'employee'">Employee</a>
+        <a routerLink="/login" [queryParams]="{ role: 'admin' }" [class.active]="role() === 'admin'">Admin</a>
+      </nav>
 
 
       <footer class="login-footer">© 2026 SRC Travel Agencies <span>·</span> Internal portal</footer>
