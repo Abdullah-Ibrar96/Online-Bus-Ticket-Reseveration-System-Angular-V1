@@ -1,0 +1,46 @@
+.price-list-page { min-height: 100vh; background: #f7f9f8; color: #20384d; }
+.price-hero { display: grid; min-height: 15rem; place-content: center; padding: 3rem 1.25rem; background: linear-gradient(118deg, #17364b, #1e4a61); text-align: center; }
+.price-hero .eyebrow { color: #99c4b9; }
+.price-hero h1 { margin: .5rem 0 .35rem; color: #fff; font-size: clamp(2.7rem, 5vw, 4.25rem); letter-spacing: -.06em; }
+.price-hero p { margin: 0; color: #bfd0d8; }
+.eyebrow { color: #79aaa4; font-size: .66rem; font-weight: 800; letter-spacing: .16em; }
+.discount-banner { display: flex; max-width: 72rem; align-items: center; gap: 1rem; margin: -2rem auto 3.25rem; padding: 1.25rem 1.5rem; border: 1px solid #dde8e4; border-radius: 1rem; background: #fff; box-shadow: 0 1.25rem 3rem rgb(21 54 75 / 10%); }
+.discount-icon { display: grid; width: 3.25rem; height: 3.25rem; flex: 0 0 3.25rem; place-items: center; border-radius: .75rem; background: #edf5f3; color: #1a7773; font-size: 1.25rem; }
+.discount-banner h2 { margin: 0 0 .45rem; color: #263f53; font-size: .95rem; }
+.discount-values { display: flex; flex-wrap: wrap; gap: .55rem 1.25rem; color: #71818d; font-size: .72rem; }
+.discount-values strong { color: #1a7773; }
+.price-table-section { max-width: 72rem; margin: 0 auto 2.5rem; padding: 0 1.25rem; }
+.table-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; }
+.table-toolbar label { display: grid; gap: .35rem; color: #66798a; font-size: .68rem; font-weight: 750; }
+.table-toolbar label:first-child { width: min(100%, 22rem); }
+.input-wrap { position: relative; }
+.input-wrap i { position: absolute; z-index: 2; top: 50%; left: .75rem; color: #89a0a7; transform: translateY(-50%); }
+.input-wrap input, .table-toolbar select { height: 2.85rem; border: 1px solid #dde5e5; border-radius: .55rem; background: #fff; color: #23384e; font-size: .76rem; }
+.input-wrap input { width: 100%; padding: 0 .75rem 0 2.25rem; }
+.table-toolbar select { min-width: 10.5rem; padding: 0 .75rem; }
+.table-wrap { overflow-x: auto; border: 1px solid #e2e8e6; border-radius: .85rem; background: #fff; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 1rem 1.05rem; border-bottom: 1px solid #edf1ef; text-align: left; white-space: nowrap; }
+th { background: #edf5f3; color: #627783; font-size: .66rem; letter-spacing: .04em; text-transform: uppercase; }
+td { color: #526777; font-size: .74rem; }
+td strong { color: #263f53; }
+td > i { margin: 0 .45rem; color: #79a09e; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #fbfdfc; }
+.bus-type-badge { display: inline-block; border-radius: 2rem; background: #edf5f3; padding: .28rem .55rem; color: #26766f; font-size: .62rem; font-weight: 800; }
+.empty-cell { height: 8rem; text-align: center; color: #82938f; }
+.table-state { min-height: 12rem; display: grid; place-items: center; border: 1px solid #e2e8e6; border-radius: .85rem; background: #fff; color: #82938f; }
+.fare-note { display: flex; align-items: center; gap: .45rem; margin: .85rem 0 0; color: #7a8a95; font-size: .68rem; }
+.fare-note i { color: #1a7773; }
+.booking-cta { display: grid; min-height: 7.5rem; place-items: center; background: #17364b; }
+.booking-cta a { display: inline-flex; min-height: 3.1rem; align-items: center; gap: .6rem; border-radius: .55rem; padding: 0 1.25rem; background: #e8b86b; color: #17364b; font-size: .78rem; font-weight: 800; text-decoration: none; }
+@media (max-width: 767.98px) {
+  .price-hero { min-height: 13rem; }
+  .discount-banner { align-items: flex-start; margin: -1.25rem 1rem 2.5rem; }
+  .discount-values { display: grid; }
+  .price-table-section { padding-inline: 1rem; }
+  .table-toolbar { align-items: stretch; flex-direction: column; }
+  .table-toolbar label:first-child { width: 100%; }
+  .table-toolbar select { width: 100%; }
+  th, td { padding: .85rem .75rem; }
+}

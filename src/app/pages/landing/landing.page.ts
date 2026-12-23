@@ -42,6 +42,7 @@ export class LandingPage {
     startingLocation: ['', Validators.required],
     destinationLocation: ['', Validators.required],
     travelDate: ['', Validators.required],
+    busType: ['any'],
   });
 
   readonly registerForm = this.formBuilder.nonNullable.group({
@@ -70,18 +71,22 @@ export class LandingPage {
       this.searchForm.markAllAsTouched();
       return;
     }
+    const value = this.searchForm.getRawValue();
     this.searching.set(true);
     this.searched.set(true);
-    const value = this.searchForm.getRawValue();
     try {
-      this.results.set(await firstValueFrom(this.http.post<BusResult[]>(`${environment.apiBaseUrl}/enquiries/search`, {
+      const response = await firstValueFrom(this.http.post<BusResult[]>(`${environment.apiBaseUrl}/enquiries/search`, {
         startingLocation: value.startingLocation,
         destinationLocation: value.destinationLocation,
         travelDate: value.travelDate,
         page: 1,
         pageSize: 20,
         sortBy: 'departureTime',
-      })));
+      }));
+      const preference = value.busType.toLowerCase();
+      this.results.set(response.filter(bus =>
+        (preference === 'any' || bus.busType.toLowerCase().includes(preference))
+      ));
     } catch {
       this.results.set([]);
     } finally {

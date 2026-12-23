@@ -1,0 +1,135 @@
+<main class="booking-page">
+  <header class="booking-hero">
+    <span class="eyebrow">WHAT WE OFFER</span>
+    <h1>Our Services</h1>
+    <p>Everything you need for a comfortable journey across Pakistan</p>
+  </header>
+
+  <section class="booking-search" id="booking-search">
+    <div class="booking-search-heading">
+      <span class="eyebrow">EASY AND FAST</span>
+      <h2>Online Booking</h2>
+      <p>Book your ticket in just 4 simple steps</p>
+    </div>
+    <form [formGroup]="bookingForm" (ngSubmit)="search()" novalidate>
+      <div class="search-grid">
+        <div class="field">
+          <label for="source"><i class="bi bi-geo-alt-fill"></i> From</label>
+          <input id="source" formControlName="startingLocation" placeholder="Source City" />
+        </div>
+        <button type="button" class="swap-button" (click)="swapLocations()" aria-label="Swap locations">
+          <i class="bi bi-arrow-left-right"></i>
+        </button>
+        <div class="field">
+          <label for="destination"><i class="bi bi-geo-alt-fill"></i> To</label>
+          <input id="destination" formControlName="destinationLocation" placeholder="Destination City" />
+        </div>
+        <div class="field date-field">
+          <label for="travel-date"><i class="bi bi-calendar3"></i> Date</label>
+          <input id="travel-date" type="date" formControlName="travelDate" />
+        </div>
+      </div>
+      <button class="search-button" type="submit"><i class="bi bi-search"></i> Search Buses Now</button>
+      @if (submitted()) {
+        <p class="search-confirmation"><i class="bi bi-check-circle-fill"></i> Your search is ready. Connect to available buses to continue.</p>
+      }
+    </form>
+  </section>
+
+  <section class="booking-steps">
+    <article>
+      <span class="step-number">01</span>
+      <span class="step-icon">🔍</span>
+      <h3>Search</h3>
+      <p>Enter source city, destination and date to find available buses.</p>
+    </article>
+    <article>
+      <span class="step-number">02</span>
+      <span class="step-icon">🚌</span>
+      <h3>Select Bus</h3>
+      <p>Choose from available buses based on type, timing and fare.</p>
+    </article>
+    <article>
+      <span class="step-number">03</span>
+      <span class="step-icon">👥</span>
+      <h3>Add Passengers</h3>
+      <p>Enter passenger details. Age-based fares calculated automatically.</p>
+    </article>
+    <article>
+      <span class="step-number">04</span>
+      <span class="step-icon">✅</span>
+      <h3>Confirm</h3>
+      <p>Review and confirm your booking. Get your e-ticket instantly.</p>
+    </article>
+  </section>
+
+  <section class="fleet-section">
+    <div class="section-heading">
+      <span class="eyebrow">OUR FLEET</span>
+      <h2>Choose Your Comfort</h2>
+    </div>
+    <div class="fleet-grid">
+      <article>
+        <span class="fleet-icon">🚌</span>
+        <span class="fleet-type">EXPRESS</span>
+        <ul>
+          <li><i class="bi bi-check2"></i> Fast intercity travel</li>
+          <li><i class="bi bi-check2"></i> Minimal stops</li>
+          <li><i class="bi bi-check2"></i> Budget-friendly</li>
+          <li><i class="bi bi-check2"></i> AC Available</li>
+        </ul>
+        <strong>From Rs. 500</strong>
+        <a routerLink="/" fragment="search">Book Now</a>
+      </article>
+      <article>
+        <span class="fleet-icon">⭐</span>
+        <span class="fleet-type">LUXURY</span>
+        <ul>
+          <li><i class="bi bi-check2"></i> Premium leather seats</li>
+          <li><i class="bi bi-check2"></i> Personal screens</li>
+          <li><i class="bi bi-check2"></i> Snacks included</li>
+          <li><i class="bi bi-check2"></i> Extra legroom</li>
+        </ul>
+        <strong>From Rs. 1,800</strong>
+        <a routerLink="/" fragment="search">Book Now</a>
+      </article>
+      <article>
+        <span class="fleet-icon">🚍</span>
+        <span class="fleet-type">VOLVO-NONAC</span>
+        <ul>
+          <li><i class="bi bi-check2"></i> Volvo chassis</li>
+          <li><i class="bi bi-check2"></i> Wide comfortable seats</li>
+          <li><i class="bi bi-check2"></i> Smooth ride</li>
+          <li><i class="bi bi-check2"></i> Reclining seats</li>
+        </ul>
+        <strong>From Rs. 1,200</strong>
+        <a routerLink="/" fragment="search">Book Now</a>
+      </article>
+      <article>
+        <span class="fleet-icon">❄️</span>
+        <span class="fleet-type">VOLVO-AC</span>
+        <ul>
+          <li><i class="bi bi-check2"></i> Full climate control</li>
+          <li><i class="bi bi-check2"></i> Push-back seats</li>
+          <li><i class="bi bi-check2"></i> WiFi available</li>
+          <li><i class="bi bi-check2"></i> Premium service</li>
+        </ul>
+        <strong>From Rs. 2,500</strong>
+        <a routerLink="/" fragment="search">Book Now</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="discount-section">
+    <div class="section-heading">
+      <span class="eyebrow">SPECIAL RATES</span>
+      <h2>Age-Based Discounts</h2>
+    </div>
+    <div class="discount-grid">
+      <article><span>👶</span><h3>Children</h3><p>0 - 5 yrs</p><strong>FREE</strong></article>
+      <article><span>🧒</span><h3>Kids</h3><p>6 - 12 yrs</p><strong>50% OFF</strong></article>
+      <article><span>🧑</span><h3>Adults</h3><p>13 - 49 yrs</p><strong>Full Fare</strong></article>
+      <article><span>👴</span><h3>Seniors</h3><p>50+ yrs</p><strong>30% OFF</strong></article>
+    </div>
+  </section>
+</main>

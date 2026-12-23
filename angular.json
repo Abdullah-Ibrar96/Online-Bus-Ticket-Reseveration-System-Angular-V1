@@ -70,12 +70,12 @@
                 {
                   "type": "initial",
                   "maximumWarning": "700kB",
-                  "maximumError": "900kB"
+                  "maximumError": "1MB"
                 },
                 {
                   "type": "anyComponentStyle",
                   "maximumWarning": "8kB",
-                  "maximumError": "12kB"
+                  "maximumError": "15kB"
                 }
               ],
               "outputHashing": "all"

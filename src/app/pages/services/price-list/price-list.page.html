@@ -1,0 +1,90 @@
+<main class="price-list-page">
+  <header class="price-hero">
+    <span class="eyebrow">TRANSPARENT PRICING</span>
+    <h1>Price List</h1>
+    <p>No hidden charges. Browse base fares for all routes and bus types.</p>
+  </header>
+
+  <section class="discount-banner" aria-label="Age-based discounts">
+    <span class="discount-icon"><i class="bi bi-cash-stack"></i></span>
+    <div>
+      <h2>Age-Based Discounts:</h2>
+      <div class="discount-values">
+        <span><strong>0–5 yrs:</strong> FREE</span>
+        <span><strong>6–12 yrs:</strong> 50% OFF</span>
+        <span><strong>13–49 yrs:</strong> Full Fare</span>
+        <span><strong>50+ yrs:</strong> 30% OFF</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="price-table-section">
+    <div class="table-toolbar">
+      <label>
+        <span>Search route</span>
+        <div class="input-wrap">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+            placeholder="Source or destination"
+          />
+        </div>
+      </label>
+      <label>
+        <span>Bus type</span>
+        <select [value]="busType()" (change)="busType.set($any($event.target).value)">
+          <option value="">All bus types</option>
+          @for (type of busTypes(); track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (loading()) {
+      <div class="table-state"><span class="spinner-border spinner-border-sm"></span> Loading prices...</div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Bus Type</th>
+              <th>Base Fare</th>
+              <th>Child (6-12)</th>
+              <th>Senior 50+</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (price of rows(); track price.id) {
+              <tr>
+                <td>
+                  <strong>{{ price.startingLocation }}</strong>
+                  <i class="bi bi-arrow-right"></i>
+                  <strong>{{ price.destinationLocation }}</strong>
+                </td>
+                <td><span class="bus-type-badge">{{ price.busType }}</span></td>
+                <td>Rs. {{ price.baseFare | number:'1.0-2' }}</td>
+                <td>Rs. {{ childFare(price) | number:'1.0-2' }}</td>
+                <td>Rs. {{ seniorFare(price) | number:'1.0-2' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="empty-cell">No active prices found for this search.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <p class="fare-note">
+      <i class="bi bi-info-circle-fill"></i>
+      * All fares are base fares. Final fare depends on passenger age. Children under 5 travel FREE.
+    </p>
+  </section>
+
+  <section class="booking-cta">
+    <a routerLink="/" fragment="search">Book Your Ticket Now <i class="bi bi-arrow-right"></i></a>
+  </section>
+</main>

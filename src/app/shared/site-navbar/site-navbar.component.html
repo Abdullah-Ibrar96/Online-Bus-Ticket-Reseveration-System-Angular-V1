@@ -1,0 +1,29 @@
+@if (visible()) {
+<nav class="top-nav" aria-label="Primary navigation">
+  <a class="brand" routerLink="/" aria-label="Travelo home">
+    <span class="brand-icon"><i class="bi bi-bus-front-fill"></i></span>
+    <span>Travelo</span>
+  </a>
+
+  <div class="nav-links">
+    <a class="active" routerLink="/" aria-current="page">HOME</a>
+    <a routerLink="/about">ABOUT</a>
+    <details class="services-menu">
+      <summary>SERVICES <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+      <div class="services-dropdown">
+        <a routerLink="/services/online-booking"><i class="bi bi-ticket-perforated"></i>Online Booking</a>
+        <a routerLink="/services/price-list"><i class="bi bi-tag"></i>Price List</a>
+        <a routerLink="/services/cancellation-policy"><i class="bi bi-x-circle"></i>Cancellation</a>
+        <a routerLink="/about"><i class="bi bi-shield-check"></i>Policy</a>
+        <a routerLink="/services/faqs"><i class="bi bi-question-circle"></i>FAQs</a>
+      </div>
+    </details>
+    <a href="#contact">CONTACT</a>
+  </div>
+
+  <div class="nav-actions">
+    <a class="btn sign-up" routerLink="/login" [queryParams]="{role: 'customer'}">SIGNUP</a>
+    <a class="btn booking-now" routerLink="/" fragment="search">BOOKING NOW</a>
+  </div>
+</nav>
+}

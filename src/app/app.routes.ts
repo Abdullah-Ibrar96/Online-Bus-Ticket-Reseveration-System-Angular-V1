@@ -18,9 +18,19 @@ import { TicketCancellationPage } from './pages/employee-module/ticket-cancellat
 import { SearchRecordsPage } from './pages/employee-module/search-records/search-records.page';
 import { ChangePasswordPage } from './pages/employee-module/change-password/change-password.page';
 import { LandingPage } from './pages/landing/landing.page';
+import { AboutPage } from './pages/about/about.page';
+import { OnlineBookingPage } from './pages/services/online-booking/online-booking.page';
+import { PriceListPage } from './pages/services/price-list/price-list.page';
+import { CancellationPolicyPage } from './pages/services/cancellation-policy/cancellation-policy.page';
+import { FaqsPage } from './pages/services/faqs/faqs.page';
 
 export const routes: Routes = [
   { path: '', component: LandingPage, pathMatch: 'full' },
+  { path: 'about', component: AboutPage },
+  { path: 'services/online-booking', component: OnlineBookingPage },
+  { path: 'services/price-list', component: PriceListPage },
+  { path: 'services/cancellation-policy', component: CancellationPolicyPage },
+  { path: 'services/faqs', component: FaqsPage },
   { path: 'login', component: LoginPage, canActivate: [unauthenticatedGuard] },
   { path: 'admin/login', component: LoginPage, canActivate: [unauthenticatedGuard], data: { role: 'admin' } },
   { path: 'employee/login', component: LoginPage, canActivate: [unauthenticatedGuard], data: { role: 'employee' } },

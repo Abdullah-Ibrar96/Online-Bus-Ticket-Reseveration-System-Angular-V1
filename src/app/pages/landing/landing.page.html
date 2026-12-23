@@ -1,25 +1,9 @@
 <main class="landing-page">
-  <nav class="top-nav" aria-label="Primary navigation">
-    <a class="brand" routerLink="/" aria-label="Travelo home">
-      <span class="brand-icon"><i class="bi bi-bus-front-fill"></i></span>
-      <span>Travelo</span>
-    </a>
-    <div class="nav-links">
-      <a href="#search">Search buses</a>
-      <a href="#discounts">Discounts</a>
-      <a routerLink="/login" [queryParams]="{role: 'employee'}">Staff login</a>
-    </div>
-    <div class="nav-actions">
-      <button type="button" class="btn sign-in" routerLink="/login" [queryParams]="{role: 'customer'}">Sign in</button>
-      <button type="button" class="btn sign-up" (click)="registerOpen.set(true)">Sign up</button>
-    </div>
-  </nav>
-
   <section class="hero">
     <div class="hero-copy">
-      <span class="eyebrow">YOUR JOURNEY, YOUR WAY</span>
-      <h1>Travel farther.<br /><em>Book easier.</em></h1>
-      <p>Compare trusted bus operators, discover live fares, and reserve your seat in minutes.</p>
+      <span class="eyebrow">🇵🇰 Pakistan's Trusted Bus Network</span>
+      <h1>Your Journey,<br /><em>Our Responsibility</em></h1>
+      <p>Book bus tickets instantly across Pakistan. Safe, comfortable, and affordable travel with SRC Travel Agencies.</p>
       <div class="trust-row">
         <span><i class="bi bi-shield-check"></i> Secure booking</span>
         <span><i class="bi bi-clock"></i> Live schedules</span>
@@ -28,30 +12,44 @@
 
     <section class="search-card" id="search" aria-label="Search buses">
       <div class="search-card-heading">
-        <span>Find your next bus</span>
+        <div>
+          <span>Online Booking</span>
+          <small>Plan and reserve your journey</small>
+        </div>
         <i class="bi bi-bus-front"></i>
       </div>
       <form [formGroup]="searchForm" (ngSubmit)="search()" novalidate>
         <div class="search-grid">
           <div class="field">
-            <label for="from">From</label>
+            <label for="from"><i class="bi bi-geo-alt-fill"></i> From</label>
             <div class="input-wrap"><i class="bi bi-geo-alt"></i>
-              <input id="from" list="locations" formControlName="startingLocation" placeholder="Departure city" />
+              <input id="from" list="locations" formControlName="startingLocation" placeholder="Source City" />
             </div>
           </div>
           <button class="swap" type="button" (click)="swapLocations()" aria-label="Swap locations">
             <i class="bi bi-arrow-left-right"></i>
           </button>
           <div class="field">
-            <label for="to">To</label>
+            <label for="to"><i class="bi bi-geo-alt-fill"></i> To</label>
             <div class="input-wrap"><i class="bi bi-geo-alt-fill"></i>
-              <input id="to" list="locations" formControlName="destinationLocation" placeholder="Destination city" />
+              <input id="to" list="locations" formControlName="destinationLocation" placeholder="Destination City" />
             </div>
           </div>
           <div class="field date-field">
-            <label for="date">Travel date</label>
+            <label for="date"><i class="bi bi-calendar3"></i> Date</label>
             <div class="input-wrap"><i class="bi bi-calendar3"></i>
               <input id="date" type="date" formControlName="travelDate" />
+            </div>
+          </div>
+          <div class="field bus-type-field">
+            <label for="bus-type">Bus preference</label>
+            <div class="input-wrap select-wrap"><i class="bi bi-sliders"></i>
+              <select id="bus-type" formControlName="busType">
+                <option value="any">Any bus type</option>
+                <option value="AC">AC</option>
+                <option value="Non-AC">Non-AC</option>
+                <option value="Sleeper">Sleeper</option>
+              </select>
             </div>
           </div>
         </div>
@@ -64,6 +62,96 @@
         </button>
       </form>
     </section>
+  </section>
+
+  <section class="network-stats" aria-label="SRC Travel network statistics">
+    <div><strong>6+</strong><span>Active Schedules</span></div>
+    <div><strong>50+</strong><span>Cities</span></div>
+    <div><strong>99%</strong><span>On-Time Rate</span></div>
+    <div><strong>4</strong><span>Bus Types</span></div>
+  </section>
+
+  <section class="popular-routes">
+    <div class="section-heading">
+      <div><span class="eyebrow">POPULAR ROUTES</span><h2>Top Destinations</h2><p>Most booked routes across Pakistan</p></div>
+    </div>
+    <div class="route-card-grid">
+      <article class="route-card">
+        <span class="route-icon"><i class="bi bi-map"></i></span>
+        <div><h3>Karachi <i class="bi bi-arrow-right"></i> Lahore</h3><p>1210 km</p></div>
+        <a href="#search" aria-label="Search Karachi to Lahore"><i class="bi bi-arrow-right"></i></a>
+      </article>
+      <article class="route-card">
+        <span class="route-icon"><i class="bi bi-map"></i></span>
+        <div><h3>Karachi <i class="bi bi-arrow-right"></i> Islamabad</h3><p>1400 km</p></div>
+        <a href="#search" aria-label="Search Karachi to Islamabad"><i class="bi bi-arrow-right"></i></a>
+      </article>
+      <article class="route-card">
+        <span class="route-icon"><i class="bi bi-map"></i></span>
+        <div><h3>Lahore <i class="bi bi-arrow-right"></i> Islamabad</h3><p>375 km</p></div>
+        <a href="#search" aria-label="Search Lahore to Islamabad"><i class="bi bi-arrow-right"></i></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="fleet-section">
+    <div class="section-heading fleet-heading">
+      <div><span class="eyebrow">OUR FLEET</span><h2>Choose Your Comfort Level</h2></div>
+    </div>
+    <div class="fleet-grid">
+      <article class="fleet-card">
+        <span class="fleet-icon"><i class="bi bi-bus-front"></i></span>
+        <span class="fleet-type">EXPRESS</span>
+        <h3>Express Bus</h3>
+        <p>Fast intercity travel with minimal stops. Budget-friendly option.</p>
+        <ul><li><i class="bi bi-check2"></i> Reclining Seats</li><li><i class="bi bi-check2"></i> AC Available</li><li><i class="bi bi-check2"></i> On-board Security</li></ul>
+        <div class="fleet-footer"><span>From <strong>Rs. 500</strong></span><a href="#search">Book Now</a></div>
+      </article>
+      <article class="fleet-card featured">
+        <span class="fleet-icon"><i class="bi bi-stars"></i></span>
+        <span class="fleet-type">LUXURY</span>
+        <h3>Luxury Bus</h3>
+        <p>Premium leather seats, personal screens and complimentary snacks.</p>
+        <ul><li><i class="bi bi-check2"></i> Leather Seats</li><li><i class="bi bi-check2"></i> Personal TV</li><li><i class="bi bi-check2"></i> Snacks Included</li></ul>
+        <div class="fleet-footer"><span>From <strong>Rs. 1,800</strong></span><a href="#search">Book Now</a></div>
+      </article>
+      <article class="fleet-card">
+        <span class="fleet-icon"><i class="bi bi-truck-front"></i></span>
+        <span class="fleet-type">VOLVO-NONAC</span>
+        <h3>Volvo-NonAC Bus</h3>
+        <p>Sturdy Volvo build with wide comfortable seats and legroom.</p>
+        <ul><li><i class="bi bi-check2"></i> Volvo Chassis</li><li><i class="bi bi-check2"></i> Wide Seats</li><li><i class="bi bi-check2"></i> Smooth Ride</li></ul>
+        <div class="fleet-footer"><span>From <strong>Rs. 1,200</strong></span><a href="#search">Book Now</a></div>
+      </article>
+      <article class="fleet-card">
+        <span class="fleet-icon"><i class="bi bi-snow"></i></span>
+        <span class="fleet-type">VOLVO-AC</span>
+        <h3>Volvo-AC Bus</h3>
+        <p>Climate-controlled luxury with push-back seats.</p>
+        <ul><li><i class="bi bi-check2"></i> Full AC</li><li><i class="bi bi-check2"></i> Push-back Seats</li><li><i class="bi bi-check2"></i> WiFi Available</li></ul>
+        <div class="fleet-footer"><span>From <strong>Rs. 2,500</strong></span><a href="#search">Book Now</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="road-journey">
+    <div class="journey-copy">
+      <span class="eyebrow">ROAD JOURNEY</span>
+      <h2><strong>15+</strong><br />Years of Excellence</h2>
+    </div>
+  </section>
+
+  <section class="why-section">
+    <div class="section-heading why-heading">
+      <div><span class="eyebrow">WHY SRC TRAVEL</span><h2>Travel With Confidence</h2></div>
+      <p>SRC Travel Agencies has been Pakistan's trusted bus reservation platform for over 15 years. We partner only with verified, safety-certified operators.</p>
+    </div>
+    <div class="benefit-grid">
+      <article><span><i class="bi bi-shield-check"></i></span><div><h3>100% Safe &amp; Verified</h3><p>All operators are background-checked and safety-certified.</p></div></article>
+      <article><span><i class="bi bi-lightning-charge"></i></span><div><h3>Instant Booking</h3><p>Get your e-ticket in seconds. No queues, no hassle.</p></div></article>
+      <article><span><i class="bi bi-cash-stack"></i></span><div><h3>Best Price Guarantee</h3><p>Transparent pricing with age-based discounts. No hidden charges.</p></div></article>
+      <article><span><i class="bi bi-headset"></i></span><div><h3>24/7 Support</h3><p>Our support team is available around the clock.</p></div></article>
+    </div>
   </section>
 
   <section class="results-section" [class.visible]="searched()">
@@ -124,6 +212,8 @@
       }
     </div>
   </section>
+
+  <div id="contact" class="contact-anchor" aria-hidden="true"></div>
 
   @if (registerOpen()) {
     <div class="modal-backdrop" role="presentation" (click)="registerOpen.set(false)">
